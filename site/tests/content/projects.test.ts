@@ -170,14 +170,16 @@ describe("portfolio content", () => {
       expect(matched.map(({ slug }) => slug)).toEqual(track.slugs);
     }
 
-    const porta = getProjectBySlug("porta-mobile-agent-console");
+    const porta = getProjectBySlug("porta-mobile-remote");
     expect(porta?.discovery).toContain("agent_not_idle");
     expect(porta?.decisions?.join(" ")).toContain("visible");
+    expect(porta?.architecture?.router.label).toContain("aiohttp");
     expect(porta?.limits.join(" ")).not.toContain("하단 여백을 확인하는 작업이 남아");
 
-    const toki = getProjectBySlug("toki-agent-monitor");
+    const toki = getProjectBySlug("toki-status-tray");
     expect(toki?.discovery).toContain("SQLite");
     expect(toki?.decisions?.join(" ")).toContain("quota");
+    expect(toki?.architecture?.router.label).toContain("정규화");
   });
 
   it("publishes email but never a phone number", () => {

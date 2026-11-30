@@ -81,14 +81,16 @@ describe("project detail routes", () => {
     expect(screen.getAllByText(/JSON/).length).toBeGreaterThan(0);
   });
 
-  it("renders public links and visual gallery for Toki and Porta", async () => {
+  it("renders public links, architecture flow, and visual gallery for Toki and Porta", async () => {
     const tokiView = render(
       await ProjectPage({
-        params: Promise.resolve({ slug: "toki-agent-monitor" }),
+        params: Promise.resolve({ slug: "toki-status-tray" }),
       }),
     );
 
     expect(screen.getByTestId("project-visual-gallery")).toBeInTheDocument();
+    expect(screen.getByTestId("system-architecture")).toBeInTheDocument();
+    expect(screen.getByText("동적 쿼터 풀 정리")).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: /GitHub 저장소/ }),
     ).toHaveAttribute("href", "https://github.com/K-im-jinwoo/toki");
@@ -102,11 +104,13 @@ describe("project detail routes", () => {
 
     render(
       await ProjectPage({
-        params: Promise.resolve({ slug: "porta-mobile-agent-console" }),
+        params: Promise.resolve({ slug: "porta-mobile-remote" }),
       }),
     );
 
     expect(screen.getByTestId("project-visual-gallery")).toBeInTheDocument();
+    expect(screen.getByTestId("system-architecture")).toBeInTheDocument();
+    expect(screen.getByText("읽기 전용 조회 (2계층 폴백)")).toBeInTheDocument();
     expect(screen.getAllByRole("img")).toHaveLength(4);
     expect(
       screen.queryByRole("link", { name: /GitHub 저장소/ }),

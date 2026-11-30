@@ -671,12 +671,12 @@ export const projects: Project[] = [
     metrics: [],
   },
   {
-    slug: "toki-agent-monitor",
+    slug: "toki-status-tray",
     projectKind: "개인 프로젝트",
     verificationScope: "개인 실사용 · Windows 설치본 검증",
-    title: "Toki — AI 코딩 에이전트 모니터",
+    title: "Toki — AI 코딩 도구 상태·한도 트레이 앱",
     period: "2026.11",
-    role: "모니터링 요구사항 전달 · Windows 설치 및 동작 확인",
+    role: "상태·한도 확인 요구사항 전달 · Windows 설치 및 동작 확인",
     context: "macOS 메뉴바·Windows 시스템 트레이 데스크톱 앱",
     stack: ["Tauri v2", "Rust", "React", "TypeScript", "SQLite"],
     summary:
@@ -730,11 +730,76 @@ export const projects: Project[] = [
       "고정된 한도 이름 대신 수집된 quota 버킷을 동적으로 순회·그룹화하는 방식을 택해, 도구 업데이트로 한도 구성이 바뀌어도 코드 수정 없이 Gemini·서드파티 등 멀티 풀을 함께 표시합니다.",
       "Antigravity의 SQLite 상태와 훅 데이터 중 한쪽만 보면 실행/대기 상태가 어긋날 수 있어, 두 출처를 대화 ID로 연결하고 더 최근 관측 시각을 우선 적용해 종료된 세션이 다시 활성으로 표시되는 오동작을 막았습니다.",
     ],
-    system: [
-      { label: "로컬 상태 수집", detail: "도구별 실행 로그·훅 데이터·읽기 전용 SQLite 조회" },
-      { label: "세션·사용 한도 정리", detail: "최신 상태를 병합하고 동적으로 발견한 사용 한도 항목을 묶음" },
-      { label: "상태와 한도 표시", detail: "메뉴바·시스템 트레이 아이콘과 상세 패널에 표시" },
-    ],
+    architecture: {
+      title: "멀티 에이전트 상태 수집·병합 및 한도 표시 흐름 (AI 구현 구조)",
+      inputFlowLabel: "로컬 상태·한도 수집",
+      curationFlowLabel: "상태 머신 판정·훅 유지",
+      outputFlowLabel: "메뉴바·트레이 반영",
+      inputs: [
+        {
+          label: "실행 로그 · 훅 데이터",
+          detail: "Codex·Claude Code 세션 로그 및 statusLine 훅 출력",
+        },
+        {
+          label: "읽기 전용 SQLite",
+          detail: "Antigravity 로컬 대화 상태 및 사용 한도 원본 조회",
+        },
+      ],
+      router: {
+        label: "공통 스키마 정규화",
+        detail: "도구별 수집 포맷을 세션 상태·쿼터 버킷 공통 구조로 통합",
+      },
+      branches: [
+        {
+          label: "세션 상태 병합",
+          steps: [
+            {
+              label: "대화 ID 기준 연결",
+              detail: "SQLite 상태와 훅 데이터를 conversation_id로 매칭",
+            },
+            {
+              label: "최신 관측 시각 우선",
+              detail: "두 출처가 어긋날 때 더 최근 관측 상태를 채택",
+            },
+            {
+              label: "종료 세션 차단",
+              detail: "종료된(killed) 세션이 다시 활성으로 뜨는 오동작 방지",
+            },
+          ],
+        },
+        {
+          label: "동적 쿼터 풀 정리",
+          steps: [
+            {
+              label: "버킷 동적 순회",
+              detail: "고정 키 대신 quota·rate_limits 객체의 유효 항목 자동 감지",
+            },
+            {
+              label: "멀티 풀 그룹화",
+              detail: "Gemini·3P 등 2개 이상 풀을 이름별 2열 묶음으로 정리",
+            },
+            {
+              label: "저잔여 임계치 확인",
+              detail: "잔여 한도 부족 시 풀명을 포함한 OS 알림 조건 판별",
+            },
+          ],
+        },
+      ],
+      curation: [
+        {
+          label: "훅 자동 복구",
+          detail: "앱 시작 시 누락되거나 깨진 statusLine 훅 설정을 자동 점검·복구",
+        },
+        {
+          label: "상태 우선순위 판정",
+          detail: "Alert·실행·대기·유휴 우선순위에 맞춰 트레이 아이콘 상태 결정",
+        },
+      ],
+      knowledgeBase: {
+        label: "메뉴바·시스템 트레이 & 팝오버",
+        detail: "아이콘으로 현재 상태를 알리고 팝오버에서 도구별 세션·멀티 풀 한도 표시",
+      },
+    },
     verification: [
       "v0.1.3의 멀티 OS 릴리즈 산출물 생성을 확인했습니다.",
       "Windows PC에서 v0.1.3 설치본을 실행해 훅 자동 복구와 Gemini·서드파티 모델 사용 한도 동시 표시를 확인했습니다.",
@@ -745,10 +810,10 @@ export const projects: Project[] = [
     metrics: [],
   },
   {
-    slug: "porta-mobile-agent-console",
+    slug: "porta-mobile-remote",
     projectKind: "개인 프로젝트",
     verificationScope: "개인 상시 운영 (Tailscale)",
-    title: "Porta — 모바일 AI 에이전트 작업 콘솔",
+    title: "Porta — 모바일 AI 작업 원격 확인·승인 웹앱",
     period: "2026.11",
     role: "모바일 사용 시나리오·자체 호스팅 요구사항 전달 · AI 구현 위임",
     context: "iPhone에서 macOS의 Herdr 세션을 이어 쓰는 자체 호스팅 웹앱",
@@ -813,11 +878,76 @@ export const projects: Project[] = [
       "터미널 자동 연결 대신 사용자가 터미널 탭에서 명시적으로 연결을 시작하도록 제한해, 이미 연결된 세션의 PTY 크기 변경과 예기치 않은 점유(takeover)를 피했습니다.",
       "외부 유료 클라이언트나 별도 중계 서버 대신 Mac에서 Python·aiohttp 단일 서버를 구동하고 Tailscale HTTPS로 개인 네트워크에만 노출하는 자체 호스팅 방식을 선택했습니다.",
     ],
-    system: [
-      { label: "iPhone 웹 화면", detail: "에이전트 선택 · 대화 조회 · 승인 입력 · 터미널 연결" },
-      { label: "macOS 앱 서버", detail: "Tailscale HTTPS 접속 · aiohttp 요청 처리" },
-      { label: "Herdr 작업 세션", detail: "상태·화면 조회 · 선택한 세션에 요청과 승인 전달" },
-    ],
+    architecture: {
+      title: "모바일 원격 조회(2계층 폴백) 및 명시적 제어 흐름 (AI 구현 구조)",
+      inputFlowLabel: "개인망 HTTPS · 소켓 연결",
+      curationFlowLabel: "자체 호스팅 · 상시 운영",
+      outputFlowLabel: "세션 반영",
+      inputs: [
+        {
+          label: "iPhone 모바일 웹앱",
+          detail: "에이전트 목록·채팅·터미널·알림 4탭 UI 및 승인 단축 키",
+        },
+        {
+          label: "Herdr 이벤트 · 로컬 로그",
+          detail: "Unix 소켓 상태 스트림 및 Codex·AGY 읽기 전용 대화 로그",
+        },
+      ],
+      router: {
+        label: "macOS aiohttp 단일 서버",
+        detail: "토큰 기반 쿠키/Bearer 인증(비인증 401) · 세션별 조회/제어 라우팅",
+      },
+      branches: [
+        {
+          label: "읽기 전용 조회 (2계층 폴백)",
+          steps: [
+            {
+              label: "세션 대화 조회",
+              detail: "Herdr가 보고한 세션의 마크다운 대화 기록을 읽기 전용으로 표시",
+            },
+            {
+              label: "실행 중 출력 자동 대체",
+              detail: "agent_not_idle 오류 시 현재 화면 출력(visible)으로 폴백",
+            },
+            {
+              label: "Diff · 앱 내 알림",
+              detail: "변경 파일 Git Diff와 완료·승인 대기 알림 Inbox 제공",
+            },
+          ],
+        },
+        {
+          label: "명시적 제어 · 터미널",
+          steps: [
+            {
+              label: "프롬프트 · 승인 전달",
+              detail: "추가 지시와 y/n/Enter 승인 입력을 Herdr 세션으로만 전달",
+            },
+            {
+              label: "명시적 터미널 연결",
+              detail: "터미널 탭 진입 시 수동 연결하고 자동 takeover 충돌 차단",
+            },
+            {
+              label: "세션 상태 갱신",
+              detail: "승인·입력 이후 작업 상태와 알림 목록을 실시간 반영",
+            },
+          ],
+        },
+      ],
+      curation: [
+        {
+          label: "Tailscale HTTPS 격리",
+          detail: "외부 중계 서버 없이 개인 Tailnet 내부에만 HTTPS로 노출",
+        },
+        {
+          label: "macOS LaunchAgent",
+          detail: "백그라운드 상시 실행 유지 및 선택적 외부 웹훅 알림 연동",
+        },
+      ],
+      knowledgeBase: {
+        label: "Mac Herdr 작업 세션",
+        detail: "외출 중에도 PC에서 실행 중인 Codex·Antigravity 작업을 끊김 없이 이어서 확인·승인",
+      },
+    },
     verification: [
       "초기 기술 검증에서 Herdr Unix 소켓, 격리 PTY attach, 실행 중 상세 조회 폴백 동작을 확인했습니다.",
       "Tailscale HTTPS 프록시 접속과 macOS LaunchAgent 상시 실행 전환까지 적용해 개인 환경에서 운영 중입니다.",
@@ -907,18 +1037,18 @@ export const roleTracks: RoleTrack[] = [
       "wiki-knowledge-system",
       "qms-approval-system",
       "production-quality-dashboard",
-      "toki-agent-monitor",
-      "porta-mobile-agent-console",
+      "toki-status-tray",
+      "porta-mobile-remote",
     ],
   },
   {
     id: "agent-tools",
     label: "에이전트 도구·AI 개발 지원",
     description:
-      "여러 에이전트 상태·한도를 통합한 Toki와 모바일 원격 작업 콘솔 Porta를 앞에 두고, 출처·승인 흐름의 LLM WIKI로 연결했습니다.",
+      "여러 AI 코딩 도구 상태·한도를 모은 Toki와 모바일 원격 확인·승인 웹앱 Porta를 앞에 두고, 출처·승인 흐름의 LLM WIKI로 연결했습니다.",
     slugs: [
-      "toki-agent-monitor",
-      "porta-mobile-agent-console",
+      "toki-status-tray",
+      "porta-mobile-remote",
       "wiki-knowledge-system",
       "market-research-agent",
     ],

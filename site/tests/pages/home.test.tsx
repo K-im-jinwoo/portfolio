@@ -69,8 +69,8 @@ describe("home page", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "에이전트 도구·AI 개발 지원" }));
     const agentLinks = screen.getAllByRole("link", { name: /프로젝트 보기/ });
-    expect(agentLinks[0]).toHaveAttribute("href", "/projects/toki-agent-monitor");
-    expect(agentLinks[1]).toHaveAttribute("href", "/projects/porta-mobile-agent-console");
+    expect(agentLinks[0]).toHaveAttribute("href", "/projects/toki-status-tray");
+    expect(agentLinks[1]).toHaveAttribute("href", "/projects/porta-mobile-remote");
 
     fireEvent.click(screen.getByRole("button", { name: "전체 보기" }));
     expect(screen.getAllByRole("link", { name: /프로젝트 보기/ })).toHaveLength(
