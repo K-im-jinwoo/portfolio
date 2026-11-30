@@ -581,6 +581,104 @@ export const projects: Project[] = [
     metrics: [],
   },
   {
+    slug: "toki-agent-monitor",
+    projectKind: "개인 프로젝트",
+    title: "Toki — AI 코딩 에이전트 모니터",
+    period: "2026.11",
+    role: "모니터링 요구사항 전달 · Windows 설치 및 동작 확인",
+    context: "macOS 메뉴바·Windows 시스템 트레이 데스크톱 앱",
+    stack: ["Tauri v2", "Rust", "React", "TypeScript", "SQLite"],
+    summary:
+      "Codex·Antigravity·Claude Code의 세션 상태와 사용 한도를 메뉴바나 시스템 트레이에서 한눈에 확인하는 데스크톱 앱입니다.",
+    tier: "supporting",
+    snapshot: {
+      problem:
+        "여러 AI 코딩 에이전트를 동시에 쓰면 어떤 세션이 실행 중인지, 어디에 입력이 필요한지 도구마다 열어 봐야 했습니다. 도구 업데이트로 사용 한도 항목이 바뀌면 고정된 표시 방식으로는 새 항목을 놓칠 수 있었습니다.",
+      role:
+        "본인은 확인이 필요한 세션 상태와 사용 한도 요구사항을 전달하고 Windows 설치본의 동작을 확인했습니다. 수집기, 상태 병합, 화면과 테스트 구현은 AI 코딩 도구에 맡겼습니다.",
+      change:
+        "에이전트별 로그와 상태 정보를 공통 형식으로 모아 실행·대기·유휴를 표시합니다. 사용 한도 항목은 수집된 데이터에 따라 표시하며, 여러 종류가 있으면 이름별로 묶어 보여줍니다.",
+      scope:
+        "Codex·Antigravity·Claude Code 상태와 사용 한도를 한 화면에서 확인합니다. 메뉴바·트레이 아이콘에는 현재 상태를 표시하고, 상세 패널에서는 도구별 세션과 한도를 펼쳐 볼 수 있습니다.",
+    },
+    comparison: {
+      before: [
+        "에이전트별 화면을 개별로 확인해야 실행 중인 작업과 입력을 기다리는 작업을 구별할 수 있었습니다.",
+        "사용 한도를 고정된 이름으로 읽으면 도구에서 새 한도 항목을 추가하거나 기존 항목을 없앴을 때 표시와 데이터가 어긋날 수 있었습니다.",
+      ],
+      after: [
+        "메뉴바·트레이에서 상태를 확인하고, 상세 패널에서 도구별 사용 한도를 비교할 수 있습니다.",
+        "수집한 한도 항목을 이름별로 표시해 Gemini와 서드파티 모델 한도처럼 항목이 여럿인 경우에도 함께 확인할 수 있습니다.",
+      ],
+    },
+    decisions: [
+      "도구별 수집 방식은 유지하고 세션 상태와 사용 한도만 공통 형식으로 정리해 화면에서 같은 방식으로 보여줍니다.",
+      "Antigravity의 SQLite 상태와 훅 데이터를 대화 ID로 연결하고, 두 출처가 함께 있으면 더 최근에 관측된 상태를 사용합니다.",
+    ],
+    system: [
+      { label: "로컬 상태 수집", detail: "도구별 실행 로그·훅 데이터·읽기 전용 SQLite 조회" },
+      { label: "세션·사용 한도 정리", detail: "최신 상태를 병합하고 동적으로 발견한 사용 한도 항목을 묶음" },
+      { label: "상태와 한도 표시", detail: "메뉴바·시스템 트레이 아이콘과 상세 패널에 표시" },
+    ],
+    verification: [
+      "v0.1.3의 멀티 OS 릴리즈 산출물 생성을 확인했습니다.",
+      "Windows PC에서 v0.1.3 설치본을 실행해 훅 자동 복구와 Gemini·서드파티 모델 사용 한도 동시 표시를 확인했습니다.",
+    ],
+    limits: [
+      "검증 기록은 v0.1.3 설치본과 당시 지원 에이전트의 상태 형식을 기준으로 합니다.",
+    ],
+    metrics: [],
+  },
+  {
+    slug: "porta-mobile-agent-console",
+    projectKind: "개인 프로젝트",
+    title: "Porta — 모바일 AI 에이전트 작업 콘솔",
+    period: "2026.11",
+    role: "모바일 사용 시나리오·자체 호스팅 요구사항 전달 · AI 구현 위임",
+    context: "iPhone에서 macOS의 Herdr 세션을 이어 쓰는 자체 호스팅 웹앱",
+    stack: ["Python", "aiohttp", "xterm.js", "Herdr", "Tailscale", "macOS LaunchAgent"],
+    summary:
+      "외출 중에도 iPhone에서 Herdr의 Codex·Antigravity 작업을 확인하고, 대화와 승인, 터미널 작업을 이어갈 수 있는 모바일 웹앱입니다.",
+    tier: "supporting",
+    snapshot: {
+      problem:
+        "Mac을 떠나면 Herdr에서 진행 중인 작업이 어디까지 갔는지, 승인이 필요한지 확인하기 어려웠습니다. 모바일에서도 별도 중계 서버 없이 기존 세션에서 작업을 이어갈 방법이 필요했습니다.",
+      role:
+        "본인은 이동 중 작업 조회·응답·승인과 자체 호스팅 요구사항을 전달했습니다. 동작 조사, 설계와 코드 구현은 AI 코딩 도구에 맡겼습니다.",
+      change:
+        "iPhone 웹 화면을 Mac의 Herdr와 연결했습니다. 대화 조회와 제어를 나누고, 상세 대화를 읽을 수 없는 실행 중 세션에는 현재 화면 출력을 보여줍니다.",
+      scope:
+        "에이전트 상태와 대화 조회, 요청·승인 입력, 명시적으로 연결하는 터미널을 제공합니다. macOS에서 앱을 상시 실행하고 개인 Tailscale 네트워크에서 HTTPS로 접속하는 구성입니다.",
+    },
+    comparison: {
+      before: [
+        "Herdr에서 진행 중인 에이전트 작업을 확인하거나 승인하려면 작업이 실행 중인 컴퓨터 앞에 있어야 했습니다.",
+      ],
+      after: [
+        "iPhone에서 기존 세션을 골라 진행 내용을 확인하고 승인이나 추가 요청을 보낼 수 있습니다.",
+        "터미널은 필요한 세션에서 연결을 명시적으로 시작해 이미 연결된 세션을 자동으로 넘겨받는 일을 피합니다.",
+      ],
+    },
+    decisions: [
+      "대화 기록과 현재 화면은 읽기 전용으로 제공하고, 프롬프트·승인·터미널 입력은 Herdr를 통해 전달합니다.",
+      "실행 중인 에이전트의 상세 대화를 가져올 수 없을 때는 Herdr에 보이는 출력을 대신 표시합니다.",
+      "Mac에서 Python·aiohttp 서버를 구동하고, 개인 네트워크에만 앱을 노출하도록 Tailscale HTTPS를 사용합니다.",
+    ],
+    system: [
+      { label: "iPhone 웹 화면", detail: "에이전트 선택 · 대화 조회 · 승인 입력 · 터미널 연결" },
+      { label: "macOS 앱 서버", detail: "Tailscale HTTPS 접속 · aiohttp 요청 처리" },
+      { label: "Herdr 작업 세션", detail: "상태·화면 조회 · 선택한 세션에 요청과 승인 전달" },
+    ],
+    verification: [
+      "초기 기술 검증에서 Herdr 소켓과 터미널 연결의 동작을 조사했습니다.",
+      "Tailscale HTTPS 접속 구성과 macOS LaunchAgent 상시 실행으로 전환한 기록이 있습니다.",
+    ],
+    limits: [
+      "iPhone 홈 화면에 다시 설치한 뒤 하단 여백을 확인하는 작업이 남아 있습니다.",
+    ],
+    metrics: [],
+  },
+  {
     slug: "market-research-agent",
     projectKind: "개인 프로젝트",
     title: "시장 데이터 조회·Telegram 리서치 에이전트",
