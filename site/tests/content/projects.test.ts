@@ -3,7 +3,9 @@ import {
   additionalProjects,
   featuredProjects,
   getProjectBySlug,
+  getProjectsForTrack,
   projects,
+  roleTracks,
 } from "@/content/projects";
 import { profile } from "@/content/profile";
 
@@ -152,6 +154,30 @@ describe("portfolio content", () => {
     ).toContain("승인");
     expect(qms?.verification.join(" ")).toContain("실제 운영");
     expect(qms?.limits.join(" ")).toContain("프로시저");
+  });
+
+  it("maps every role track to valid projects and defines verification scope", () => {
+    for (const project of projects) {
+      expect(project.verificationScope.trim().length).toBeGreaterThan(0);
+    }
+    expect(roleTracks.map(({ id }) => id)).toEqual([
+      "business-system",
+      "ax-automation",
+      "agent-tools",
+    ]);
+    for (const track of roleTracks) {
+      const matched = getProjectsForTrack(track.id);
+      expect(matched.map(({ slug }) => slug)).toEqual(track.slugs);
+    }
+
+    const porta = getProjectBySlug("porta-mobile-agent-console");
+    expect(porta?.discovery).toContain("agent_not_idle");
+    expect(porta?.decisions?.join(" ")).toContain("visible");
+    expect(porta?.limits.join(" ")).not.toContain("하단 여백을 확인하는 작업이 남아");
+
+    const toki = getProjectBySlug("toki-agent-monitor");
+    expect(toki?.discovery).toContain("SQLite");
+    expect(toki?.decisions?.join(" ")).toContain("quota");
   });
 
   it("publishes email but never a phone number", () => {

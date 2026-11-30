@@ -1,6 +1,5 @@
 import { ProfilePortrait } from "@/components/profile-portrait";
-import { ProjectList } from "@/components/project-list";
-import { additionalProjects, featuredProjects } from "@/content/projects";
+import { WorkExplorer } from "@/components/work-explorer";
 import { profile } from "@/content/profile";
 
 export default function HomePage() {
@@ -35,27 +34,7 @@ export default function HomePage() {
         <ProfilePortrait />
       </section>
 
-      <section
-        id="work"
-        aria-labelledby="featured-work-title"
-        className="site-container scroll-mt-8 py-20 lg:pb-24 lg:pt-16"
-      >
-        <ProjectList
-          id="featured-work-title"
-          eyebrow="SELECTED WORK"
-          title="주요 업무 시스템과 자동화 사례"
-          projects={featuredProjects}
-        />
-      </section>
-
-      <section className="site-container pb-28">
-        <ProjectList
-          id="additional-work-title"
-          eyebrow="MORE WORK"
-          title="추가 업무·산학·개인 프로젝트"
-          projects={additionalProjects}
-        />
-      </section>
+      <WorkExplorer />
     </main>
   );
 }

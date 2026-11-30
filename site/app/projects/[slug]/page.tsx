@@ -9,6 +9,8 @@ import { ImpactMetrics } from "@/components/impact-metrics";
 import { ProcessSteps } from "@/components/process-steps";
 import { ProjectMeta } from "@/components/project-meta";
 import { ProjectSnapshotView } from "@/components/project-snapshot";
+import { ProjectVisualGallery } from "@/components/project-visuals";
+import { SampleExampleCard } from "@/components/sample-example-card";
 import { SystemArchitecture } from "@/components/system-architecture";
 import { getProjectBySlug, projects } from "@/content/projects";
 
@@ -47,11 +49,6 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
     title: string;
     content: ReactNode;
   }> = [
-    {
-      label: "SNAPSHOT",
-      title: "한눈에 보는 결과",
-      content: <ProjectSnapshotView snapshot={project.snapshot} />,
-    },
     ...(project.comparison?.before.length && project.comparison.after.length
       ? [
           {
@@ -122,24 +119,77 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
         >
           ← 모든 프로젝트
         </a>
-        <p className="mt-16 text-sm font-semibold tracking-[0.1em] text-[var(--secondary-ink)]">
-          CASE STUDY / {project.projectKind}
-        </p>
+        <div className="mt-16 flex flex-wrap items-center gap-3">
+          <p className="text-sm font-semibold tracking-[0.1em] text-[var(--secondary-ink)]">
+            CASE STUDY / {project.projectKind}
+          </p>
+          <span
+            data-testid="verification-scope-badge"
+            className="rounded-full border border-[var(--line)] px-3 py-1 text-xs font-semibold text-[var(--ink)]"
+          >
+            {project.verificationScope}
+          </span>
+        </div>
         <h1 className="mt-5 max-w-4xl text-[clamp(2.6rem,6vw,5rem)] font-semibold leading-[1.08] tracking-[-0.05em] text-[var(--ink)]">
           {project.title}
         </h1>
-        <p className="mb-14 mt-7 max-w-3xl text-lg leading-8 text-[var(--secondary-ink)] sm:text-xl">
+        <p className="mb-12 mt-7 max-w-3xl text-lg leading-8 text-[var(--secondary-ink)] sm:text-xl">
           {project.summary}
         </p>
 
         <ProjectMeta project={project} />
+
+        {project.links && project.links.length > 0 && (
+          <div className="mt-6 flex flex-wrap gap-4">
+            {project.links.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                target={link.external ? "_blank" : undefined}
+                rel={link.external ? "noreferrer" : undefined}
+                className="inline-flex items-center gap-1 border-b border-[var(--ink)] pb-1 text-sm font-semibold text-[var(--ink)]"
+              >
+                {link.label}
+                {link.external && <span aria-hidden="true">↗</span>}
+              </a>
+            ))}
+          </div>
+        )}
+
+        <section
+          aria-labelledby="snapshot-title"
+          data-testid="project-first-screen-summary"
+          className="mt-12"
+        >
+          <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
+            <p className="text-xs font-semibold tracking-[0.1em] text-[var(--secondary-ink)]">
+              SNAPSHOT
+            </p>
+            <h2
+              id="snapshot-title"
+              className="text-lg font-semibold tracking-[-0.02em] text-[var(--ink)] sm:text-xl"
+            >
+              한눈에 보는 결과
+            </h2>
+          </div>
+          <ProjectSnapshotView snapshot={project.snapshot} />
+        </section>
+
+        {project.visuals && project.visuals.length > 0 && (
+          <ProjectVisualGallery visuals={project.visuals} />
+        )}
+
+        {project.sampleExample && (
+          <SampleExampleCard example={project.sampleExample} />
+        )}
+
         {project.metrics.length > 0 && (
           <div className="mt-14">
             <ImpactMetrics metrics={project.metrics} />
           </div>
         )}
 
-        <div className="mt-24">
+        <div className="mt-16">
           {sections.map((section, index) => (
             <CaseStudySection
               key={section.title}

@@ -3,17 +3,18 @@ import type { CapabilityLink } from "@/components/capability-links";
 export const profile = {
   nameKo: "김진우",
   nameEn: "Jinwoo Kim",
-  role: "업무 시스템 개발 · AI 활용 자동화",
+  role: "업무 시스템 개발자 · C#·React·AI 업무 자동화",
   headline:
-    "업무 시스템 개발·유지보수에 참여하며 AI로 반복 작업을 자동화합니다.",
+    "C#·React 업무 시스템을 개발하며 반복 업무를 AI로 자동화합니다.",
   email: "jwkim6166@gmail.com",
   intro:
-    "2024년 7월부터 (주)하이텍정보시스템에서 C#·.NET 기반 학사·MES와 React·TypeScript 기반 QMS·모니터링 화면 개발·유지보수에 참여하고 있습니다. 기존 MSSQL 프로시저와 사내 API를 연계해 권한·승인 상태별 업무 흐름을 반영했으며, 학사·QMS 기능은 실제 운영 환경에서 사용되고 있습니다. 최근 자동화 도구·대시보드와 개인 프로젝트에서는 요구사항과 샘플 전달 및 실행 결과 확인을 맡았으며, 코드와 테스트는 AI 코딩 도구가 구현했습니다.",
+    "2024년 7월부터 (주)하이텍정보시스템에서 C#·.NET 기반 학사·MES와 React·TypeScript 기반 QMS·모니터링 화면 개발·유지보수에 참여하고 있습니다. 기존 MSSQL 프로시저와 사내 API를 연동해 권한·승인 상태별 업무 흐름을 실제 운영 환경에 반영해 왔으며, 반복하던 Excel 코드 변환과 개인 지식 관리(LLM WIKI)로 AI 업무 자동화 영역을 넓히고 있습니다. 자동화 도구와 개인 프로젝트에서는 요구사항·샘플 전달과 실행 결과 확인을 맡고, 코드와 테스트 구현은 AI 코딩 도구에 위임해 역할을 구분합니다.",
   experience: [
     {
       period: "2024.07 — 현재",
       organization: "(주)하이텍정보시스템",
-      description: "학사·MES·QMS 업무 시스템 개발·유지보수 참여 및 반복 업무 자동화",
+      description:
+        "학사·MES·QMS 업무 시스템 개발·유지보수 참여 및 반복 업무 자동화",
     },
   ],
   education: [
@@ -72,7 +73,13 @@ export const capabilities = [
   {
     title: "수작업 코드 변환의 AI 도구화",
     description:
-      "반복하던 Excel 매크로 삽입·코드 변환 수작업을 바탕으로 AI에 구현을 맡겨 PySide6 변환 도구를 제작했습니다.",
+      "반복하던 Excel 매크로 삽입·코드 변환 수작업을 바탕으로 요구사항·샘플을 전달해 PySide6 변환 도구를 제작했습니다.",
     href: "/projects/excel-data-converter",
+  },
+  {
+    title: "LLM 기반 문서 검색·승인 흐름 구축",
+    description:
+      "Telegram에서 Markdown WIKI를 검색해 출처가 포함된 답변을 받고, 미리보기·승인 후 Inbox에 기록하는 흐름을 실사용 중입니다.",
+    href: "/projects/wiki-knowledge-system",
   },
 ] satisfies CapabilityLink[];

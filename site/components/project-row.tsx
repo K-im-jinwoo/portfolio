@@ -16,8 +16,10 @@ export function ProjectRow({ index, project }: ProjectRowProps) {
           {String(index + 1).padStart(2, "0")}
         </span>
         <span>
-          <span className="mb-2 block text-xs font-medium tracking-[0.03em] text-[var(--secondary-ink)]">
-            {project.projectKind}
+          <span className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium tracking-[0.03em] text-[var(--secondary-ink)]">
+            <span>{project.projectKind}</span>
+            <span aria-hidden="true">·</span>
+            <span>{project.verificationScope}</span>
           </span>
           <span className="block text-xl font-semibold tracking-[-0.025em] text-[var(--ink)] sm:text-2xl">
             {project.title}

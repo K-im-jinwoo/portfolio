@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import HomePage from "@/app/page";
 import { projects } from "@/content/projects";
@@ -57,5 +57,24 @@ describe("home page", () => {
     expect(screen.getByRole("link", { name: /LLM 기반 개인 지식 관리/ })).toHaveTextContent("개인 프로젝트");
     expect(screen.getByRole("link", { name: /울산대학교 학사·입학 업무 시스템/ })).toHaveTextContent("업무 프로젝트");
     expect(screen.getByRole("link", { name: /LG전자 소비자 VoC/ })).toHaveTextContent("산학 프로젝트");
+  });
+
+  it("reorders and filters projects by target role track", () => {
+    render(<HomePage />);
+
+    fireEvent.click(screen.getByRole("button", { name: "AX·AI 업무 자동화" }));
+    const axLinks = screen.getAllByRole("link", { name: /프로젝트 보기/ });
+    expect(axLinks[0]).toHaveAttribute("href", "/projects/excel-data-converter");
+    expect(axLinks[1]).toHaveAttribute("href", "/projects/wiki-knowledge-system");
+
+    fireEvent.click(screen.getByRole("button", { name: "에이전트 도구·AI 개발 지원" }));
+    const agentLinks = screen.getAllByRole("link", { name: /프로젝트 보기/ });
+    expect(agentLinks[0]).toHaveAttribute("href", "/projects/toki-agent-monitor");
+    expect(agentLinks[1]).toHaveAttribute("href", "/projects/porta-mobile-agent-console");
+
+    fireEvent.click(screen.getByRole("button", { name: "전체 보기" }));
+    expect(screen.getAllByRole("link", { name: /프로젝트 보기/ })).toHaveLength(
+      projects.length,
+    );
   });
 });

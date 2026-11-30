@@ -46,6 +46,12 @@ describe("project detail routes", () => {
     expect(screen.queryByText("n8n 라우팅")).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "확인 기록" })).toBeInTheDocument();
     expect(screen.getByText("CASE STUDY / 개인 프로젝트")).toBeInTheDocument();
+    expect(screen.getByTestId("verification-scope-badge")).toHaveTextContent(
+      "개인 실사용",
+    );
+    expect(
+      screen.getByTestId("project-first-screen-summary"),
+    ).toBeInTheDocument();
     expect(screen.queryByTestId("evidence-summary-card")).not.toBeInTheDocument();
     expect(screen.queryByText("원본 Telegram 캡처 보기")).not.toBeInTheDocument();
     expect(
@@ -55,7 +61,7 @@ describe("project detail routes", () => {
     expect(screen.queryByText("초기 API 평균 응답")).not.toBeInTheDocument();
     expect(
       screen.getAllByTestId("case-study-index").map((node) => node.textContent),
-    ).toEqual(["01", "02", "03", "04", "05", "06", "07"]);
+    ).toEqual(["01", "02", "03", "04", "05", "06"]);
   });
 
   it("renders a configurable workflow for the Excel converter case study", async () => {
@@ -69,9 +75,42 @@ describe("project detail routes", () => {
       screen.getByRole("heading", { name: getProjectBySlug("excel-data-converter")!.architecture!.title }),
     ).toBeInTheDocument();
     expect(screen.getByTestId("system-architecture")).toBeInTheDocument();
+    expect(screen.getByTestId("project-sample-example")).toBeInTheDocument();
     expect(screen.getByText("대상 Excel 파일")).toBeInTheDocument();
     expect(screen.getByText("단일·복합 조건")).toBeInTheDocument();
     expect(screen.getAllByText(/JSON/).length).toBeGreaterThan(0);
+  });
+
+  it("renders public links and visual gallery for Toki and Porta", async () => {
+    const tokiView = render(
+      await ProjectPage({
+        params: Promise.resolve({ slug: "toki-agent-monitor" }),
+      }),
+    );
+
+    expect(screen.getByTestId("project-visual-gallery")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /GitHub 저장소/ }),
+    ).toHaveAttribute("href", "https://github.com/K-im-jinwoo/toki");
+    expect(
+      screen.getByRole("link", { name: /v0\.1\.4 릴리즈/ }),
+    ).toHaveAttribute(
+      "href",
+      "https://github.com/K-im-jinwoo/toki/releases/tag/v0.1.4",
+    );
+    tokiView.unmount();
+
+    render(
+      await ProjectPage({
+        params: Promise.resolve({ slug: "porta-mobile-agent-console" }),
+      }),
+    );
+
+    expect(screen.getByTestId("project-visual-gallery")).toBeInTheDocument();
+    expect(screen.getAllByRole("img")).toHaveLength(4);
+    expect(
+      screen.queryByRole("link", { name: /GitHub 저장소/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("omits unavailable optional evidence sections", async () => {
@@ -138,7 +177,7 @@ describe("project detail routes", () => {
       ).not.toBeInTheDocument();
       expect(
         screen.getAllByTestId("case-study-index").map((node) => node.textContent),
-      ).toEqual(["01", "02", "03", "04"]);
+      ).toEqual(["01", "02", "03"]);
     } finally {
       project.comparison = original.comparison;
       project.decisions = original.decisions;

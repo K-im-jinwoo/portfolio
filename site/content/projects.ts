@@ -1,5 +1,45 @@
 export type ProjectTier = "featured" | "supporting";
 export type ProjectKind = "업무 프로젝트" | "개인 프로젝트" | "산학 프로젝트";
+export type RoleTrackId =
+  | "all"
+  | "business-system"
+  | "ax-automation"
+  | "agent-tools";
+
+export type RoleTrack = {
+  id: Exclude<RoleTrackId, "all">;
+  label: string;
+  description: string;
+  slugs: string[];
+};
+
+export type ProjectLink = {
+  label: string;
+  href: string;
+  external?: boolean;
+};
+
+export type ProjectVisual = {
+  src: string;
+  alt: string;
+  title: string;
+  caption: string;
+};
+
+export type ProjectSampleStage = {
+  label: string;
+  heading: string;
+  rows: Array<{
+    key: string;
+    value: string;
+  }>;
+};
+
+export type ProjectSampleExample = {
+  title: string;
+  note: string;
+  stages: ProjectSampleStage[];
+};
 
 export type ProjectSnapshot = {
   problem: string;
@@ -52,6 +92,7 @@ export type ProjectEvidence = {
 export type Project = {
   slug: string;
   projectKind: ProjectKind;
+  verificationScope: string;
   title: string;
   period: string;
   role: string;
@@ -59,6 +100,9 @@ export type Project = {
   stack: string[];
   summary: string;
   tier: ProjectTier;
+  links?: ProjectLink[];
+  visuals?: ProjectVisual[];
+  sampleExample?: ProjectSampleExample;
   snapshot: ProjectSnapshot;
   comparison?: ProjectComparison;
   discovery?: string;
@@ -75,6 +119,7 @@ export const projects: Project[] = [
   {
     slug: "academic-transfer-workflow",
     projectKind: "업무 프로젝트",
+    verificationScope: "실제 운영 시스템",
     title: "울산대학교 학사·입학 업무 시스템",
     period: "2024.07 — 2026.02",
     role: "학사·입학 화면 개발·유지보수 참여 · 기존 DB 프로시저 연계",
@@ -138,6 +183,7 @@ export const projects: Project[] = [
   {
     slug: "qms-approval-system",
     projectKind: "업무 프로젝트",
+    verificationScope: "실제 운영 시스템",
     title: "HWASHIN QMS 검사·승인 업무 시스템",
     period: "2025.08.14 — 2026.04.02",
     role: "검사·승인 화면 개발·유지보수 참여 · 기존 API·DB 프로시저 연동",
@@ -176,11 +222,10 @@ export const projects: Project[] = [
     discovery:
       "검사 결과 승인 화면에서는 일반 승인과 QC 승인이 서로 다른 조회·저장 경로를 사용해야 했고, 승인 직후 목록과 권한 상태가 함께 갱신되어야 현업 화면에서 상태 불일치가 발생하지 않았습니다.",
     decisions: [
-      "작업일·검사명·Work Center·품목·Shift 조건을 기준으로 승인 대상과 현재 진행 상태를 조회합니다.",
-      "사용자 권한과 검사 상태를 확인해 Reviewer·Approval 단계의 CONFIRM 버튼 노출 및 활성 상태를 제어합니다.",
-      "QC 승인 흐름은 일반 승인과 구분된 별도 조회·권한 확인 경로로 연동되어 있습니다.",
-      "기존 API를 통해 승인 결과를 저장하고, 성공 시 관련 목록과 권한 상태를 다시 조회합니다.",
-      "검사 상세 데이터는 탭별 캐시 키로 분리하고, 설비 점검계획은 원본 값과 비교해 실제 변경된 필드만 저장 대상에 포함합니다.",
+      "작업일·검사명·Work Center·품목·Shift 조건으로 승인 대상과 현재 진행 상태를 먼저 조회하고, 사용자 권한과 검사 상태가 모두 맞을 때만 Reviewer·Approval 단계의 CONFIRM 버튼을 활성화했습니다.",
+      "일반 승인과 QC 승인이 같은 화면에 섞이면 권한 판단이 충돌할 수 있어, QC 승인 흐름은 별도 조회·권한 확인 경로로 분리해 기존 API·MSSQL 프로시저와 연동했습니다.",
+      "승인 결과 저장 직후 관련 목록과 권한 상태를 함께 재조회하도록 연결해, 승인 직후 화면과 실제 상태가 어긋나지 않게 했습니다.",
+      "검사 상세 탭 이동 시 불필요한 재조회를 줄이기 위해 탭별 캐시 키로 분리했고, 설비 점검계획 저장 시에는 전체 행 대신 원본 값 대비 실제 변경된 필드만 추출해 저장(원래 값으로 되돌린 항목 제외)했습니다.",
       "Dialog·Popup·VerticalGrid 등 공통 UI 개선과 PM2 기반 운영 배포 과정에 참여했습니다.",
     ],
     architecture: {
@@ -242,6 +287,7 @@ export const projects: Project[] = [
   {
     slug: "excel-data-converter",
     projectKind: "업무 프로젝트",
+    verificationScope: "업무 보조 · 로컬 검증",
     title: "Excel 데이터 변환 자동화 프로그램",
     period: "2026",
     role: "수동 매크로 삽입·코드 변환 수행 · 요구사항 전달 · AI 활용 도구 제작",
@@ -250,6 +296,39 @@ export const projects: Project[] = [
     summary:
       "파일마다 VBA 매크로를 삽입해 수작업으로 처리하던 Excel 내부 코드 변환 업무를 줄이기 위해, 요구사항과 샘플을 전달해 AI로 구현한 로컬 GUI 변환 프로그램입니다.",
     tier: "featured",
+    sampleExample: {
+      title: "비식별 예시 입력·규칙·출력 흐름",
+      note: "실제 사내 파일·코드표는 비공개이므로 구조를 설명하기 위한 비식별 예시입니다. 원본 시트는 수정하지 않고 Dry Run 확인 후 새 파일로 출력합니다.",
+      stages: [
+        {
+          label: "INPUT",
+          heading: "원본 시트 & 매핑 기준표",
+          rows: [
+            { key: "원본 행 (업무 명칭)", value: "제품 A · PART-01 · Connection Error" },
+            { key: "참조 매핑표", value: "(제품 A, PART-01, Connection Error) → ERR-104" },
+            { key: "미등록 행 예시", value: "제품 A · PART-09 · Unknown Label" },
+          ],
+        },
+        {
+          label: "RULE & DRY RUN",
+          heading: "GUI 조건 선택 · 사전 검증",
+          rows: [
+            { key: "컬럼·조건 설정", value: "대상 컬럼과 복합 조건(제품 + PART + 명칭) 지정" },
+            { key: "프로필 저장", value: "JSON 규칙 프로필로 저장해 다음 파일에서 재사용" },
+            { key: "Dry Run 결과", value: "변환 가능 1건 · 미일치 1건(유지/기록 정책 선택)" },
+          ],
+        },
+        {
+          label: "OUTPUT",
+          heading: "원본 보존 · 새 파일 생성",
+          rows: [
+            { key: "새 XLSX 출력", value: "제품 A · PART-01 · ERR-104 (MES Grid 입력용)" },
+            { key: "미일치 처리", value: "지정 정책에 따라 원본값 유지 및 오류 로그 출력" },
+            { key: "매크로 필요 시", value: "생성된 VBA 포함 XLSM 파일로 별도 내보내기" },
+          ],
+        },
+      ],
+    },
     snapshot: {
       problem:
         "초기에는 Excel에 업무 명칭을 그대로 기입했으나, MES Grid 입력을 위해 파일별 명칭을 내부 코드로 바꿔야 해 매번 VBA 매크로를 삽입하고 조건을 수작업으로 맞춰야 하는 번거로움이 있었습니다.",
@@ -272,11 +351,11 @@ export const projects: Project[] = [
     discovery:
       "파일마다 VBA 매크로를 삽입해 업무 명칭을 MES 내부 코드로 바꾸다 보니, 헤더와 제품·PART 등 복합 조건을 매번 수작업으로 맞춰야 했습니다. 이에 반복되던 변환 조건과 실제 파일 샘플을 AI에 전달해 GUI 변환 프로그램을 구현하고 실행 결과를 확인했습니다.",
     decisions: [
-      "수동 매크로 삽입·변환에서 반복하던 단일·복합 조건 코드 매핑을 GUI에서 설정할 수 있도록 요구사항을 전달했습니다.",
-      "자연어 해석 대신 시트·헤더·컬럼을 선택하는 PySide6 GUI 방식으로 구성했습니다(초기 검토했던 OpenAI·n8n 연동 기능은 현재 도구에서 제거됨).",
-      "설정한 변환 조건을 반복 사용할 수 있도록 JSON 파일 기반 프로필 저장·불러오기 기능을 두었습니다.",
-      "원본 파일 손상을 막기 위해 변환 전 Dry Run 미리보기와 미일치·중복 정책(유지·삭제·기록·중단) 확인 단계를 포함했습니다.",
-      "일반 변환 결과는 새 XLSX로 출력하고, 매크로가 필요한 경우 생성된 VBA와 Excel COM을 통해 XLSM으로 내보내도록 구현되어 있습니다.",
+      "파일마다 VBA 매크로를 삽입하던 수작업에서 반복하던 단일·복합 조건 코드 매핑을 GUI에서 직접 설정할 수 있도록 요구사항과 샘플 파일을 전달했습니다.",
+      "초기 검토했던 자연어 해석·OpenAI·n8n 연동 대신 시트·헤더·컬럼을 명시적으로 선택하는 PySide6 GUI 방식을 택했습니다. 필요한 조건 조합을 정확하게 지정하고 변환 전 결과를 예측할 수 있기 때문입니다(초기 OpenAI·n8n 연동 기능은 현재 도구에서 제거됨).",
+      "파일 구조가 반복되는 업무 특성에 맞춰 설정한 변환 조건을 JSON 파일 프로필로 저장·불러오기해 재사용하도록 구성했습니다.",
+      "변환 오류로 원본 파일이 손상되는 일을 막기 위해 실행 전 Dry Run 미리보기와 미일치·중복 정책(유지·삭제·기록·중단) 확인 단계를 두고, 결과를 항상 새 파일로 출력합니다.",
+      "일반 변환은 새 XLSX로 생성하고, 매크로 포함 파일이 필요한 경우에만 생성된 VBA와 Excel COM을 통해 XLSM으로 내보내도록 구현되어 있습니다.",
     ],
     architecture: {
       title: "규칙 설정 및 코드 변환 흐름",
@@ -333,6 +412,7 @@ export const projects: Project[] = [
   {
     slug: "production-quality-dashboard",
     projectKind: "업무 프로젝트",
+    verificationScope: "업무 시스템 개발 중",
     title: "생산·품질·납기 모니터링 대시보드",
     period: "2026.03 — 현재",
     role: "현장 요구사항 반영 · AI 활용 화면 구현 · 조회 연계 참여",
@@ -387,6 +467,7 @@ export const projects: Project[] = [
   {
     slug: "excel-export-optimization",
     projectKind: "업무 프로젝트",
+    verificationScope: "업무 시스템 적용",
     title: "고해상도 이미지 Excel Export 개선 적용",
     period: "2026.02 — 현재",
     role: "기존 화면의 Excel 출력 개선 적용 참여 · 출력 결과 확인",
@@ -441,6 +522,7 @@ export const projects: Project[] = [
   {
     slug: "lg-voc-dashboard",
     projectKind: "산학 프로젝트",
+    verificationScope: "산학 · 사내 서버 이관",
     title: "LG전자 소비자 VoC 라벨링·시각화 대시보드",
     period: "2023.02 — 2024.04",
     role: "리뷰 데이터 라벨링 · 시각화 화면 및 사내 이관 참여",
@@ -449,6 +531,13 @@ export const projects: Project[] = [
     summary:
       "대학 재학 중 참여한 산학 프로젝트로, 소비자 리뷰 약 3~4만 건을 직접 라벨링하고 Django·D3.js 기반 시각화 화면 개선과 사내 서버 이관·배포에 참여했습니다.",
     tier: "supporting",
+    links: [
+      {
+        label: "GitHub 저장소 (Voc-labeling)",
+        href: "https://github.com/K-im-jinwoo/Voc-labeling",
+        external: true,
+      },
+    ],
     snapshot: {
       problem:
         "전체 약 20만 건의 소비자 리뷰를 활용한 산학 과제에서 분담받은 약 3~4만 건을 직접 분류해야 했고, 탭 전환 시 D3.js 차트가 중복 생성되지 않도록 화면을 정리해 사내 환경으로 이관해야 했습니다.",
@@ -486,6 +575,7 @@ export const projects: Project[] = [
   {
     slug: "wiki-knowledge-system",
     projectKind: "개인 프로젝트",
+    verificationScope: "개인 실사용",
     title: "LLM 기반 개인 지식 관리·업무 보조 시스템",
     period: "2026.07 — 현재",
     role: "기록·검색 요구사항 전달 · Inbox 위치 지정 · AI 구현 결과 실사용 확인",
@@ -526,9 +616,9 @@ export const projects: Project[] = [
     discovery:
       "Notion에 작업 내용을 수기로 작성·분류하는 과정이 번거로웠고, 시간이 지나면 기록 여부를 잊어 과거 작업 맥락과 자료를 다시 찾는 데 시간이 걸렸습니다. 이러한 불편 사항과 Inbox 저장 위치를 AI에 전달해 검색·메모 도구 구현을 맡기고, 개인 사용 과정에서 실행 결과를 확인했습니다.",
     decisions: [
-      "새 메모는 지정한 Inbox에 Markdown 초안으로 정리하고, 대상 경로와 내용을 미리보기로 확인한 뒤 사용자 승인을 거쳐 저장합니다.",
-      "초기 n8n·FastAPI·OpenAI Agents SDK 질의 구성에서 Hermes 기반의 조회·계획·기록 역할 구조로 전환했습니다.",
-      "질문 응답에는 실제 조회한 문서의 출처를 함께 표시하며, 문서 조회와 메모 저장 흐름을 구분해 처리합니다.",
+      "초기 n8n·키워드 분기 구성에서는 후속 질문의 문맥을 이어가기 어렵고 읽기·쓰기 책임이 섞였습니다. 이를 해결하기 위해 Hermes 기반의 조회·계획·기록 역할 분리 구조로 전환했습니다.",
+      "AI가 기존 WIKI 원본 문서를 임의로 덮어쓰는 위험을 막기 위해, 새 메모는 지정한 Inbox 경로에 Markdown 초안으로만 생성하고 대상 경로와 본문을 미리보기로 확인한 뒤 사용자 승인을 거쳐 저장합니다.",
+      "근거 없는 답변을 가려낼 수 있도록 질문 응답에는 실제 조회한 문서 경로와 동기화 시각을 함께 표시하고, 문서 조회(읽기 전용)와 메모 저장(승인 후 쓰기) 흐름을 분리했습니다.",
     ],
     architecture: {
       title: "Hermes 역할 분리와 조회·승인 흐름 (AI 구현 구조)",
@@ -583,6 +673,7 @@ export const projects: Project[] = [
   {
     slug: "toki-agent-monitor",
     projectKind: "개인 프로젝트",
+    verificationScope: "개인 실사용 · Windows 설치본 검증",
     title: "Toki — AI 코딩 에이전트 모니터",
     period: "2026.11",
     role: "모니터링 요구사항 전달 · Windows 설치 및 동작 확인",
@@ -591,13 +682,34 @@ export const projects: Project[] = [
     summary:
       "Codex·Antigravity·Claude Code의 세션 상태와 사용 한도를 메뉴바나 시스템 트레이에서 한눈에 확인하는 데스크톱 앱입니다.",
     tier: "supporting",
+    links: [
+      {
+        label: "GitHub 저장소",
+        href: "https://github.com/K-im-jinwoo/toki",
+        external: true,
+      },
+      {
+        label: "v0.1.4 릴리즈 보기",
+        href: "https://github.com/K-im-jinwoo/toki/releases/tag/v0.1.4",
+        external: true,
+      },
+    ],
+    visuals: [
+      {
+        src: "/evidence/toki-panel-v013.png",
+        alt: "Codex, Antigravity의 Gemini·3P 멀티 풀, Claude Code 상태와 사용 한도를 한 화면에 표시하는 Toki 팝오버 UI 샘플 캡처",
+        title: "멀티 에이전트 상태 및 동적 쿼터 풀 팝오버 (샘플 데이터)",
+        caption:
+          "Codex·Antigravity·Claude Code의 실행 상태와 리셋 시각을 통합 표시하며, Antigravity의 Gemini·3P 멀티 풀을 동적으로 묶어 보여줍니다.",
+      },
+    ],
     snapshot: {
       problem:
         "여러 AI 코딩 에이전트를 동시에 쓰면 어떤 세션이 실행 중인지, 어디에 입력이 필요한지 도구마다 열어 봐야 했습니다. 도구 업데이트로 사용 한도 항목이 바뀌면 고정된 표시 방식으로는 새 항목을 놓칠 수 있었습니다.",
       role:
         "본인은 확인이 필요한 세션 상태와 사용 한도 요구사항을 전달하고 Windows 설치본의 동작을 확인했습니다. 수집기, 상태 병합, 화면과 테스트 구현은 AI 코딩 도구에 맡겼습니다.",
       change:
-        "에이전트별 로그와 상태 정보를 공통 형식으로 모아 실행·대기·유휴를 표시합니다. 사용 한도 항목은 수집된 데이터에 따라 표시하며, 여러 종류가 있으면 이름별로 묶어 보여줍니다.",
+        "에이전트별 로그와 상태 정보를 공통 형식으로 모아 실행·대기·유휴를 표시합니다. 사용 한도 항목은 수집된 데이터에 따라 동적으로 묶어 보여주고, SQLite와 훅 데이터를 대화 ID 기준으로 병합해 상태 불일치를 줄였습니다.",
       scope:
         "Codex·Antigravity·Claude Code 상태와 사용 한도를 한 화면에서 확인합니다. 메뉴바·트레이 아이콘에는 현재 상태를 표시하고, 상세 패널에서는 도구별 세션과 한도를 펼쳐 볼 수 있습니다.",
     },
@@ -608,12 +720,15 @@ export const projects: Project[] = [
       ],
       after: [
         "메뉴바·트레이에서 상태를 확인하고, 상세 패널에서 도구별 사용 한도를 비교할 수 있습니다.",
-        "수집한 한도 항목을 이름별로 표시해 Gemini와 서드파티 모델 한도처럼 항목이 여럿인 경우에도 함께 확인할 수 있습니다.",
+        "수집한 한도 항목을 이름별로 동적 표시해 Gemini와 서드파티 모델 한도처럼 항목이 여럿인 경우에도 함께 확인할 수 있습니다.",
       ],
     },
+    discovery:
+      "에이전트 업데이트 과정에서 기존에 고정해 둔 한도 키가 사라지거나 멀티 풀(Gemini·서드파티)이 추가되면 표시가 누락되는 문제가 있었고, Antigravity의 로컬 SQLite 상태와 statusLine 훅 데이터가 갱신 시점 차이로 어긋나는 지점을 확인해 동적 파싱과 대화 ID 기반 상태 병합으로 보완했습니다.",
     decisions: [
-      "도구별 수집 방식은 유지하고 세션 상태와 사용 한도만 공통 형식으로 정리해 화면에서 같은 방식으로 보여줍니다.",
-      "Antigravity의 SQLite 상태와 훅 데이터를 대화 ID로 연결하고, 두 출처가 함께 있으면 더 최근에 관측된 상태를 사용합니다.",
+      "도구별 수집 방식(로그·훅·읽기 전용 SQLite)은 그대로 두고 UI에 넘기는 세션 상태와 사용 한도만 공통 스키마로 정규화해, 에이전트가 늘어나도 화면 로직을 단순하게 유지했습니다.",
+      "고정된 한도 이름 대신 수집된 quota 버킷을 동적으로 순회·그룹화하는 방식을 택해, 도구 업데이트로 한도 구성이 바뀌어도 코드 수정 없이 Gemini·서드파티 등 멀티 풀을 함께 표시합니다.",
+      "Antigravity의 SQLite 상태와 훅 데이터 중 한쪽만 보면 실행/대기 상태가 어긋날 수 있어, 두 출처를 대화 ID로 연결하고 더 최근 관측 시각을 우선 적용해 종료된 세션이 다시 활성으로 표시되는 오동작을 막았습니다.",
     ],
     system: [
       { label: "로컬 상태 수집", detail: "도구별 실행 로그·훅 데이터·읽기 전용 SQLite 조회" },
@@ -632,6 +747,7 @@ export const projects: Project[] = [
   {
     slug: "porta-mobile-agent-console",
     projectKind: "개인 프로젝트",
+    verificationScope: "개인 상시 운영 (Tailscale)",
     title: "Porta — 모바일 AI 에이전트 작업 콘솔",
     period: "2026.11",
     role: "모바일 사용 시나리오·자체 호스팅 요구사항 전달 · AI 구현 위임",
@@ -640,15 +756,45 @@ export const projects: Project[] = [
     summary:
       "외출 중에도 iPhone에서 Herdr의 Codex·Antigravity 작업을 확인하고, 대화와 승인, 터미널 작업을 이어갈 수 있는 모바일 웹앱입니다.",
     tier: "supporting",
+    visuals: [
+      {
+        src: "/evidence/porta-agents.png",
+        alt: "작업 중, 승인 대기, 완료 상태의 에이전트 세션을 한눈에 보여주는 Porta 모바일 에이전트 목록 화면",
+        title: "에이전트 세션 상태 목록 (리뷰 샘플)",
+        caption:
+          "작업 중·승인 대기·완료 건수를 상단에 요약하고, 승인 대기 세션에서 바로 요청 확인이나 터미널로 진입합니다.",
+      },
+      {
+        src: "/evidence/porta-output-approval.png",
+        alt: "실행 중 에이전트의 현재 화면 출력과 y, n, Enter 등 빠른 승인 키를 제공하는 Porta 출력·승인 화면",
+        title: "현재 화면 출력 폴백 및 승인 입력 (리뷰 샘플)",
+        caption:
+          "상세 대화를 읽을 수 없는 실행 중 세션에서는 현재 화면 출력을 대신 보여주고, 하단 단축 키(y/n/Enter 등)로 바로 승인합니다.",
+      },
+      {
+        src: "/evidence/porta-chat-markdown.png",
+        alt: "에이전트 대화 기록의 마크다운 표와 코드 블록을 읽기 전용으로 렌더링하는 Porta 채팅 화면",
+        title: "읽기 전용 마크다운 채팅 뷰 (리뷰 샘플)",
+        caption:
+          "제어 경로와 분리해 대화 기록을 읽기 전용으로 렌더링하며, 표·코드 블록과 추가 프롬프트 입력을 지원합니다.",
+      },
+      {
+        src: "/evidence/porta-terminal.png",
+        alt: "선택한 세션에 명시적으로 연결해 명령과 테스트 결과를 확인하는 Porta 모바일 터미널 화면",
+        title: "명시적 연결 터미널 (리뷰 샘플)",
+        caption:
+          "필요한 세션에서만 사용자가 직접 연결·해제하도록 분리해 기존 터미널 세션의 예기치 않은 점유를 방지합니다.",
+      },
+    ],
     snapshot: {
       problem:
         "Mac을 떠나면 Herdr에서 진행 중인 작업이 어디까지 갔는지, 승인이 필요한지 확인하기 어려웠습니다. 모바일에서도 별도 중계 서버 없이 기존 세션에서 작업을 이어갈 방법이 필요했습니다.",
       role:
         "본인은 이동 중 작업 조회·응답·승인과 자체 호스팅 요구사항을 전달했습니다. 동작 조사, 설계와 코드 구현은 AI 코딩 도구에 맡겼습니다.",
       change:
-        "iPhone 웹 화면을 Mac의 Herdr와 연결했습니다. 대화 조회와 제어를 나누고, 상세 대화를 읽을 수 없는 실행 중 세션에는 현재 화면 출력을 보여줍니다.",
+        "iPhone 웹 화면을 Mac의 Herdr와 연결했습니다. 대화 조회와 제어를 나누고, 상세 대화를 읽을 수 없는 실행 중 세션에는 현재 화면 출력으로 자동 전환해 작업 맥락이 끊기지 않게 했습니다.",
       scope:
-        "에이전트 상태와 대화 조회, 요청·승인 입력, 명시적으로 연결하는 터미널을 제공합니다. macOS에서 앱을 상시 실행하고 개인 Tailscale 네트워크에서 HTTPS로 접속하는 구성입니다.",
+        "에이전트 상태와 대화 조회, 요청·승인 입력, 명시적으로 연결하는 터미널을 제공합니다. macOS에서 LaunchAgent로 앱을 상시 실행하고 개인 Tailscale 네트워크에서 HTTPS로 접속하는 구성입니다.",
     },
     comparison: {
       before: [
@@ -659,10 +805,13 @@ export const projects: Project[] = [
         "터미널은 필요한 세션에서 연결을 명시적으로 시작해 이미 연결된 세션을 자동으로 넘겨받는 일을 피합니다.",
       ],
     },
+    discovery:
+      "초기 기술 검증에서 두 가지 제약을 확인했습니다. 실행 중인 alternate-screen 에이전트는 Herdr 상세 대화 조회 시 상태 오류(agent_not_idle)를 반환해 대화 본문이 비어 보일 수 있었고, 터미널 attach를 자동 재연결하면 대상 PTY 크기가 바뀌거나 기존 연결을 덮어쓰는 충돌이 생길 수 있었습니다.",
     decisions: [
-      "대화 기록과 현재 화면은 읽기 전용으로 제공하고, 프롬프트·승인·터미널 입력은 Herdr를 통해 전달합니다.",
-      "실행 중인 에이전트의 상세 대화를 가져올 수 없을 때는 Herdr에 보이는 출력을 대신 표시합니다.",
-      "Mac에서 Python·aiohttp 서버를 구동하고, 개인 네트워크에만 앱을 노출하도록 Tailscale HTTPS를 사용합니다.",
+      "제어(프롬프트·승인·터미널 입력)는 항상 Herdr를 경유하고 대화 기록은 읽기 전용으로 분리해, 모바일 조회가 실행 중인 세션을 건드리지 않게 했습니다.",
+      "실행 중인 에이전트의 상세 대화를 가져올 수 없을 때 빈 화면 대신 Herdr의 현재 화면 출력(visible)으로 자동 대체하는 2계층 폴백을 택해 진행 상황을 계속 확인할 수 있게 했습니다.",
+      "터미널 자동 연결 대신 사용자가 터미널 탭에서 명시적으로 연결을 시작하도록 제한해, 이미 연결된 세션의 PTY 크기 변경과 예기치 않은 점유(takeover)를 피했습니다.",
+      "외부 유료 클라이언트나 별도 중계 서버 대신 Mac에서 Python·aiohttp 단일 서버를 구동하고 Tailscale HTTPS로 개인 네트워크에만 노출하는 자체 호스팅 방식을 선택했습니다.",
     ],
     system: [
       { label: "iPhone 웹 화면", detail: "에이전트 선택 · 대화 조회 · 승인 입력 · 터미널 연결" },
@@ -670,17 +819,19 @@ export const projects: Project[] = [
       { label: "Herdr 작업 세션", detail: "상태·화면 조회 · 선택한 세션에 요청과 승인 전달" },
     ],
     verification: [
-      "초기 기술 검증에서 Herdr 소켓과 터미널 연결의 동작을 조사했습니다.",
-      "Tailscale HTTPS 접속 구성과 macOS LaunchAgent 상시 실행으로 전환한 기록이 있습니다.",
+      "초기 기술 검증에서 Herdr Unix 소켓, 격리 PTY attach, 실행 중 상세 조회 폴백 동작을 확인했습니다.",
+      "Tailscale HTTPS 프록시 접속과 macOS LaunchAgent 상시 실행 전환까지 적용해 개인 환경에서 운영 중입니다.",
     ],
     limits: [
-      "iPhone 홈 화면에 다시 설치한 뒤 하단 여백을 확인하는 작업이 남아 있습니다.",
+      "본인은 모바일 사용 시나리오·자체 호스팅 요구사항 전달과 사용 확인을 맡았으며, 동작 조사·설계·코드 구현은 AI 코딩 도구에 위임했습니다.",
+      "개인 Tailscale 네트워크 내 자체 호스팅 환경 기준으로 구성되어 있으며, 외부 푸시 알림은 선택적 웹훅(ntfy·Telegram) 연동 범위입니다.",
     ],
     metrics: [],
   },
   {
     slug: "market-research-agent",
     projectKind: "개인 프로젝트",
+    verificationScope: "개인 실험 · Telegram 검증",
     title: "시장 데이터 조회·Telegram 리서치 에이전트",
     period: "2026.09 — 현재",
     role: "조회 요건·응답 문제 제시 · AI 구현 위임 · Telegram 수신 확인",
@@ -731,6 +882,59 @@ export const additionalProjects = projects.filter(
   (project) => project.tier === "supporting",
 );
 
+export const roleTracks: RoleTrack[] = [
+  {
+    id: "business-system",
+    label: "업무 시스템·기업용",
+    description:
+      "실제 운영 QMS·학사 시스템의 권한·승인·상태 제어 경험과 반복 업무를 바꾼 Excel 자동화 사례를 앞에 배치했습니다.",
+    slugs: [
+      "qms-approval-system",
+      "academic-transfer-workflow",
+      "excel-data-converter",
+      "production-quality-dashboard",
+      "excel-export-optimization",
+      "lg-voc-dashboard",
+    ],
+  },
+  {
+    id: "ax-automation",
+    label: "AX·AI 업무 자동화",
+    description:
+      "수작업 반복을 도구화한 Excel 변환과 검색·승인 흐름을 담은 LLM WIKI를 먼저 두고, 운영 시스템 연동과 에이전트 도구로 이어집니다.",
+    slugs: [
+      "excel-data-converter",
+      "wiki-knowledge-system",
+      "qms-approval-system",
+      "production-quality-dashboard",
+      "toki-agent-monitor",
+      "porta-mobile-agent-console",
+    ],
+  },
+  {
+    id: "agent-tools",
+    label: "에이전트 도구·AI 개발 지원",
+    description:
+      "여러 에이전트 상태·한도를 통합한 Toki와 모바일 원격 작업 콘솔 Porta를 앞에 두고, 출처·승인 흐름의 LLM WIKI로 연결했습니다.",
+    slugs: [
+      "toki-agent-monitor",
+      "porta-mobile-agent-console",
+      "wiki-knowledge-system",
+      "market-research-agent",
+    ],
+  },
+];
+
 export function getProjectBySlug(slug: string): Project | undefined {
   return projects.find((project) => project.slug === slug);
+}
+
+export function getProjectsForTrack(
+  trackId: Exclude<RoleTrackId, "all">,
+): Project[] {
+  const track = roleTracks.find(({ id }) => id === trackId);
+  if (!track) return projects;
+  return track.slugs
+    .map((slug) => getProjectBySlug(slug))
+    .filter((project): project is Project => Boolean(project));
 }

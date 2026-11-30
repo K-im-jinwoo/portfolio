@@ -14,20 +14,29 @@ function readApplicationSources(directory: string): string[] {
 }
 
 describe("release privacy and responsive contract", () => {
-  it("excludes the private phone number from source content", () => {
+  it("excludes the private phone number, download placeholders, and private repo links", () => {
     const source = ["app", "components", "content", "public", "tests"]
       .flatMap(readApplicationSources)
       .join("\n");
     const forbiddenControlWords = new RegExp(
-      `${["git", "hub"].join("")}|${["res", "ume"].join("")}|${[
-        "이력",
-        "서",
-      ].join("")}\\s*(?:다운로드|받기)`,
+      `${["res", "ume"].join("")}|${["이력", "서"].join("")}\\s*(?:다운로드|받기)`,
+      "i",
+    );
+    const privateRepoUrls = new RegExp(
+      `${["git", "hub"].join("")}\\.com/K-im-jinwoo/(?:${[
+        "porta",
+        "personal-llm-wiki",
+        "hermes-ops",
+        "agent-harness",
+        "monitoring",
+        "stock-dashboard",
+      ].join("|")})`,
       "i",
     );
 
     expect(source).not.toMatch(/01[016789][- ]?\d{3,4}[- ]?\d{4}/);
     expect(source).not.toMatch(forbiddenControlWords);
+    expect(source).not.toMatch(privateRepoUrls);
   });
 
   it("locks the mobile gutter, stacking, overflow, focus, and motion rules", () => {
