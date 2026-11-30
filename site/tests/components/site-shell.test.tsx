@@ -12,21 +12,21 @@ describe("site shell", () => {
       </>,
     );
 
-    expect(screen.getByRole("link", { name: "JINWOO KIM" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "김진우" })).toHaveAttribute(
       "href",
       "/",
     );
-    expect(screen.getByRole("link", { name: "Work" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "프로젝트" })).toHaveAttribute(
       "href",
       "/#work",
     );
-    expect(screen.getByRole("link", { name: "About" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "소개" })).toHaveAttribute(
       "href",
       "/about",
     );
-    expect(screen.getByRole("link", { name: "Contact" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "연락처" })).toHaveAttribute(
       "href",
-      "/#contact",
+      "#contact",
     );
     expect(
       screen.getByRole("link", { name: "jwkim6166@gmail.com" }),

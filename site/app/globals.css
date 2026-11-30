@@ -89,6 +89,116 @@ a {
   min-width: 0;
 }
 
+/* Shared presentation for the portfolio pages. */
+.page-title {
+  font-size: clamp(2rem, 4.2vw, 3.75rem);
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -0.045em;
+}
+
+.section-title {
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+}
+
+.panel,
+.work-section {
+  background: color-mix(in srgb, var(--canvas), var(--line) 28%);
+}
+
+.panel,
+.project-card {
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+
+.project-card {
+  background: var(--canvas);
+  transition: border-color 150ms ease;
+}
+
+.project-card:hover {
+  border-color: var(--secondary-ink);
+}
+
+.project-kind,
+.project-arrow {
+  background: color-mix(in srgb, var(--canvas), var(--line) 60%);
+}
+
+.project-kind {
+  padding: 0.25rem 0.625rem;
+  border-radius: 999px;
+}
+
+.project-arrow {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.project-card:is(:hover, :focus-visible) .project-arrow {
+  background: var(--ink);
+  color: var(--canvas);
+}
+
+.action-link,
+.nav-link,
+.filter-button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.action-link,
+.filter-button {
+  border: 1px solid var(--line);
+  padding: 0.5rem 0.875rem;
+  background: var(--canvas);
+}
+
+.nav-link {
+  padding-inline: 0.5rem;
+}
+
+.action-primary,
+.filter-button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--canvas);
+}
+
+.action-link:hover,
+.filter-button:hover {
+  border-color: var(--secondary-ink);
+}
+
+.action-primary:hover {
+  background: var(--secondary-ink);
+}
+
+.nav-link:hover {
+  background: color-mix(in srgb, var(--canvas), var(--line) 45%);
+  color: var(--ink);
+}
+
+.filter-button {
+  cursor: pointer;
+  border-radius: 999px;
+}
+
 :focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 4px;

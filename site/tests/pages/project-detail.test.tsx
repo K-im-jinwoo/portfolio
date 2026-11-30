@@ -28,7 +28,7 @@ describe("project detail routes", () => {
       screen.getByRole("heading", { name: "한눈에 보는 결과" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "Before → After" }),
+      screen.getByRole("heading", { name: "개선 전후" }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "업무 배경" }),
@@ -45,7 +45,7 @@ describe("project detail routes", () => {
     expect(screen.getByText("조회 역할")).toBeInTheDocument();
     expect(screen.queryByText("n8n 라우팅")).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "확인 기록" })).toBeInTheDocument();
-    expect(screen.getByText("CASE STUDY / 개인 프로젝트")).toBeInTheDocument();
+    expect(screen.getByText("개인 프로젝트", { exact: true })).toBeInTheDocument();
     expect(screen.getByTestId("verification-scope-badge")).toHaveTextContent(
       "개인 실사용",
     );
@@ -59,9 +59,9 @@ describe("project detail routes", () => {
     ).toBeInTheDocument();
     expect(screen.queryByText("OVERVIEW")).not.toBeInTheDocument();
     expect(screen.queryByText("초기 API 평균 응답")).not.toBeInTheDocument();
-    expect(
-      screen.getAllByTestId("case-study-index").map((node) => node.textContent),
-    ).toEqual(["01", "02", "03", "04", "05", "06"]);
+    const contents = screen.getByRole("navigation", { name: "프로젝트 목차" });
+    expect(contents.querySelector('a[href="#verification"]')).toHaveTextContent("확인 기록");
+    expect(screen.getByRole("heading", { name: "확인 기록" }).id).toBe("verification");
   });
 
   it("renders a configurable workflow for the Excel converter case study", async () => {
@@ -112,6 +112,9 @@ describe("project detail routes", () => {
     expect(screen.getByTestId("system-architecture")).toBeInTheDocument();
     expect(screen.getByText("읽기 전용 조회 (2계층 폴백)")).toBeInTheDocument();
     expect(screen.getAllByRole("img")).toHaveLength(4);
+    expect(screen.getByRole("link", { name: /에이전트.*원본 이미지/ })).toHaveAttribute(
+      "href", "/evidence/porta-agents.png",
+    );
     expect(
       screen.queryByRole("link", { name: /GitHub 저장소/ }),
     ).not.toBeInTheDocument();
@@ -128,7 +131,7 @@ describe("project detail routes", () => {
       screen.getByRole("heading", { name: "한눈에 보는 결과" }),
     ).toBeInTheDocument();
     const comparison = getProjectBySlug("academic-transfer-workflow")?.comparison;
-    expect(Boolean(screen.queryByRole("heading", { name: "Before → After" }))).toBe(Boolean(comparison?.before.length && comparison.after.length));
+    expect(Boolean(screen.queryByRole("heading", { name: "개선 전후" }))).toBe(Boolean(comparison?.before.length && comparison.after.length));
     expect(
       screen.getByRole("heading", { name: "적용 범위와 한계" }),
     ).toBeInTheDocument();
@@ -171,7 +174,7 @@ describe("project detail routes", () => {
       );
 
       expect(
-        screen.queryByRole("heading", { name: "Before → After" }),
+        screen.queryByRole("heading", { name: "개선 전후" }),
       ).not.toBeInTheDocument();
       expect(
         screen.queryByRole("heading", { name: "구현 내용과 선택 배경" }),
@@ -179,9 +182,9 @@ describe("project detail routes", () => {
       expect(
         screen.queryByRole("heading", { name: "수집·정제·질의 구조" }),
       ).not.toBeInTheDocument();
-      expect(
-        screen.getAllByTestId("case-study-index").map((node) => node.textContent),
-      ).toEqual(["01", "02", "03"]);
+      const contents = screen.getByRole("navigation", { name: "프로젝트 목차" });
+      expect(contents.querySelector('a[href="#comparison"]')).toBeNull();
+      expect(contents.querySelector('a[href="#implementation"]')).toBeNull();
     } finally {
       project.comparison = original.comparison;
       project.decisions = original.decisions;

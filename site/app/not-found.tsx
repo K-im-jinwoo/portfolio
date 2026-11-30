@@ -1,8 +1,8 @@
 export default function NotFound() {
   return (
-    <main className="site-container min-h-[70vh] py-24">
+    <main className="site-container min-h-[60vh] py-14 sm:py-20">
       <p className="text-sm font-semibold text-[var(--secondary-ink)]">404</p>
-      <h1 className="mt-4 text-4xl font-semibold tracking-[-0.04em] text-[var(--ink)]">
+      <h1 className="page-title mt-3">
         페이지를 찾을 수 없습니다.
       </h1>
       <p className="mt-5 text-base text-[var(--secondary-ink)]">
@@ -10,7 +10,7 @@ export default function NotFound() {
       </p>
       <a
         href="/"
-        className="mt-10 inline-block border-b border-[var(--ink)] pb-1 text-sm font-semibold text-[var(--ink)]"
+        className="action-link mt-6"
       >
         홈으로 돌아가기
       </a>

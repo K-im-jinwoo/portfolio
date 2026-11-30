@@ -18,14 +18,14 @@ function TimelineGroup({
 }) {
   return (
     <section>
-      <h2 className="text-sm font-semibold tracking-[0.1em] text-[var(--secondary-ink)]">
+      <h2 className="section-title">
         {title}
       </h2>
-      <ol className="mt-6 border-b border-[var(--line)]">
+      <ol className="mt-5">
         {items.map((item) => (
           <li
             key={`${item.period}-${item.organization}`}
-            className="grid gap-3 border-t border-[var(--line)] py-7 sm:grid-cols-[180px_minmax(0,1fr)] sm:gap-8"
+            className="panel grid gap-2 p-5"
           >
             <span className="text-sm text-[var(--secondary-ink)]">
               {item.period}
@@ -50,9 +50,9 @@ export function CareerTimeline({
   experience,
 }: CareerTimelineProps) {
   return (
-    <div className="grid gap-14">
-      <TimelineGroup title="EXPERIENCE" items={experience} />
-      <TimelineGroup title="EDUCATION" items={education} />
+    <div className="grid gap-6 sm:grid-cols-2">
+      <TimelineGroup title="경력" items={experience} />
+      <TimelineGroup title="학력" items={education} />
     </div>
   );
 }

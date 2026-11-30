@@ -1,35 +1,28 @@
-import type { Project } from "@/content/projects";
-import { ProjectRow } from "@/components/project-row";
-
-type ProjectListProps = {
-  eyebrow: string;
-  id: string;
-  projects: Project[];
-  title: string;
-};
+import type { Project } from '@/content/projects';
+import { ProjectRow } from '@/components/project-row';
 
 export function ProjectList({
-  eyebrow,
   id,
   projects,
   title,
-}: ProjectListProps) {
+}: {
+  id: string;
+  projects: Project[];
+  title: string;
+}) {
   return (
-    <div className="mobile-scroll-safe">
-      <p className="text-sm font-semibold tracking-[0.1em] text-[var(--secondary-ink)]">
-        {eyebrow}
-      </p>
-      <h2
+    <section aria-labelledby={id}>
+      <h3
         id={id}
-        className="mb-14 mt-4 max-w-3xl text-3xl font-semibold leading-tight tracking-[-0.04em] text-[var(--ink)] sm:text-5xl"
+        className="mb-4 text-lg font-semibold tracking-tight sm:text-xl"
       >
         {title}
-      </h2>
-      <ol className="border-b border-[var(--line)]">
-        {projects.map((project, index) => (
-          <ProjectRow key={project.slug} index={index} project={project} />
+      </h3>
+      <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+        {projects.map((project) => (
+          <ProjectRow key={project.slug} project={project} />
         ))}
-      </ol>
-    </div>
+      </ul>
+    </section>
   );
 }

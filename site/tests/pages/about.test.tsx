@@ -8,9 +8,9 @@ describe("about page", () => {
     render(<AboutPage />);
 
     expect(
-      screen.getByRole("heading", { level: 1, name: profile.headline }),
+      screen.getByRole("heading", { level: 1, name: "경력과 기술" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("김진우 / Jinwoo Kim")).toBeInTheDocument();
+    expect(screen.getByText(profile.intro)).toBeInTheDocument();
     expect(screen.getByText("(주)하이텍정보시스템")).toBeInTheDocument();
     expect(screen.getByText("동의대학교")).toBeInTheDocument();
     expect(
@@ -27,7 +27,7 @@ describe("about page", () => {
     expect(screen.queryByText("SUPPORTING EXPERIENCE")).not.toBeInTheDocument();
     expect(screen.queryByText("CONTACT")).not.toBeInTheDocument();
     expect(screen.queryByText("jwkim6166@gmail.com")).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "업무 시스템과 자동화를 연결하는 기술" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "기술 스택" })).toBeInTheDocument();
     for (const group of Object.keys(profile.skills)) {
       expect(screen.getByRole("heading", { name: group })).toBeInTheDocument();
     }

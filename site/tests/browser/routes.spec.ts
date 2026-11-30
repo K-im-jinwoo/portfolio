@@ -6,7 +6,7 @@ import { assertLayout, ready } from "./helpers";
 
 const routes = [
   { path: "/", title: profile.headline, status: 200 },
-  { path: "/about", title: profile.headline, status: 200 },
+  { path: "/about", title: "경력과 기술", status: 200 },
   ...projects.map((project) => ({ path: `/projects/${project.slug}`, title: project.title, status: 200 })),
   { path: "/projects/missing-project", title: "페이지를 찾을 수 없습니다.", status: 404 },
 ];
@@ -39,9 +39,9 @@ test("project links, cycle, evidence disclosure and keyboard navigation", async 
   await page.keyboard.press("Tab");
   await expect(page.locator("header a").first()).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("link", { name: "Work", exact: true })).toBeFocused();
+  await expect(page.getByRole("link", { name: "프로젝트", exact: true })).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("link", { name: "About", exact: true })).toBeFocused();
+  await expect(page.getByRole("link", { name: "소개", exact: true })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/about$/);
 
@@ -56,5 +56,32 @@ test("project links, cycle, evidence disclosure and keyboard navigation", async 
       await expect(page.getByRole("img", { name: project.evidence.alt })).toBeVisible();
       await assertLayout(page);
     }
+  }
+});
+
+test("filters projects with the keyboard and jumps to case study evidence", async ({ page }) => {
+  await page.goto("/#work");
+  const filter = page.getByRole("button", { name: "에이전트 도구·AI 개발 지원" });
+  await filter.focus();
+  await page.keyboard.press("Enter");
+  await expect(filter).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("status")).toContainText("에이전트 도구·AI 개발 지원");
+
+  await page.locator('main a[href="/projects/porta-mobile-remote"]').click();
+  const contents = page.getByRole("navigation", { name: "프로젝트 목차" });
+  await contents.getByRole("link", { name: "확인 기록" }).click();
+  await expect(page).toHaveURL(/#verification$/);
+  await expect(page.getByRole("heading", { name: "확인 기록" })).toBeInViewport();
+});
+
+test("redirects previously published project links", async ({ page }) => {
+  for (const [oldSlug, slug] of [
+    ["toki-agent-monitor", "toki-status-tray"],
+    ["porta-mobile-agent-console", "porta-mobile-remote"],
+  ]) {
+    const response = await page.goto(`/projects/${oldSlug}`);
+    expect(response?.status()).toBe(200);
+    expect(response?.request().redirectedFrom()).not.toBeNull();
+    await expect(page).toHaveURL(`/projects/${slug}`);
   }
 });

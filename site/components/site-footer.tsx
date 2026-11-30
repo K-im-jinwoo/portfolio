@@ -2,11 +2,11 @@ import { profile } from "@/content/profile";
 
 export function SiteFooter() {
   return (
-    <footer id="contact" className="border-t border-[var(--line)] py-14">
+    <footer id="contact" className="border-t border-[var(--line)] py-9 sm:py-12">
       <div className="site-container flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-sm font-medium text-[var(--secondary-ink)]">
-            새로운 업무와 협업 이야기를 기다립니다.
+            연락처
           </p>
           <a
             href={`mailto:${profile.email}`}

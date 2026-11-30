@@ -31,12 +31,9 @@ describe("home page", () => {
     ).toHaveAttribute("href", "/#work");
 
     const hero = screen.getByTestId("home-hero");
-    expect(hero.className).toContain("lg:min-h-[70vh]");
-    expect(hero.className).toContain("lg:py-12");
-    expect(hero.className).not.toContain("min-h-[calc(100vh-80px)]");
-    expect(
-      screen.getByRole("heading", { level: 1 }).className,
-    ).toContain("5vw");
+    expect(hero).not.toHaveTextContent(profile.intro);
+    expect(screen.getByRole("link", { name: "경력 및 기술" })).toHaveAttribute("href", "/about");
+    expect(screen.getByRole("heading", { name: "프로젝트", level: 2 })).toBeInTheDocument();
   });
 
   it("lists the academic workflow project first", () => {
@@ -63,6 +60,7 @@ describe("home page", () => {
     render(<HomePage />);
 
     fireEvent.click(screen.getByRole("button", { name: "AX·AI 업무 자동화" }));
+    expect(screen.getByRole("status")).toHaveTextContent(/AX·AI 업무 자동화.*사례/);
     const axLinks = screen.getAllByRole("link", { name: /프로젝트 보기/ });
     expect(axLinks[0]).toHaveAttribute("href", "/projects/excel-data-converter");
     expect(axLinks[1]).toHaveAttribute("href", "/projects/wiki-knowledge-system");
