@@ -7,4 +7,5 @@ dist/
 .env*
 !.env.example
 .career-work/
+.agents/
 *.tsbuildinfo

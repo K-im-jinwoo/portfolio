@@ -3,9 +3,16 @@ import { describe, expect, it } from "vitest";
 import HomePage from "@/app/page";
 import { projects } from "@/content/projects";
 import { profile } from "@/content/profile";
+import {
+  BRIDGE_MID,
+  buildWalkPath,
+  INITIAL_PLAYER_POS,
+  isWalkable,
+  OVERWORLD_OBJECTS,
+} from "@/lib/overworld-config";
 
 describe("home page", () => {
-  it("shows identity, portrait, and every project link", () => {
+  it("shows identity, playable studio overworld, and every project link", () => {
     render(<HomePage />);
 
     expect(
@@ -14,26 +21,74 @@ describe("home page", () => {
         name: profile.headline,
       }),
     ).toBeInTheDocument();
+    expect(screen.getByTestId("studio-room-card")).toBeInTheDocument();
+    expect(screen.getByTestId("overworld-player")).toBeInTheDocument();
     expect(
-      screen.getByAltText("노트북으로 작업하는 김진우 개발자 캐릭터"),
+      screen.getByAltText("진프로의 2D RPG 작업실 앞마당"),
     ).toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: /프로젝트 보기/ })).toHaveLength(
       projects.length,
     );
   });
 
-  it("shows the current positioning and work CTA", () => {
+  it("shows the fast-track positioning and navigation CTAs", () => {
     render(<HomePage />);
 
-    expect(screen.getByText(profile.role)).toBeInTheDocument();
+    expect(
+      screen.getByText(`${profile.nameKo} · ${profile.role}`),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "대표 사례 보기" }),
     ).toHaveAttribute("href", "/#work");
+    expect(screen.getByRole("link", { name: "연락하기" })).toHaveAttribute(
+      "href",
+      "#contact",
+    );
 
     const hero = screen.getByTestId("home-hero");
     expect(hero).not.toHaveTextContent(profile.intro);
-    expect(screen.getByRole("link", { name: "경력 및 기술" })).toHaveAttribute("href", "/about");
-    expect(screen.getByRole("heading", { name: "프로젝트", level: 2 })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "프로젝트", level: 2 }),
+    ).toBeInTheDocument();
+  });
+
+  it("opens interactive modals for box, Toki, and memo board objects", () => {
+    render(<HomePage />);
+
+    // 1. Box -> Digital Business Card
+    fireEvent.click(screen.getByRole("button", { name: "명함 상자" }));
+    expect(screen.getByRole("dialog")).toHaveTextContent(profile.email);
+    expect(screen.getByRole("dialog")).toHaveTextContent("github.com/K-im-jinwoo");
+    fireEvent.click(screen.getByRole("button", { name: "모달 닫기" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    // 2. Toki -> Multi-agent monitor simulator
+    fireEvent.click(screen.getByRole("button", { name: "Toki" }));
+    expect(screen.getByRole("dialog")).toHaveTextContent("Toki — 멀티 AI 에이전트 모니터");
+    fireEvent.click(screen.getByRole("button", { name: "한도 임박" }));
+    expect(screen.getByRole("dialog")).toHaveTextContent("14% (저잔여 알림)");
+    fireEvent.click(screen.getByRole("button", { name: "모달 닫기" }));
+
+    // 3. Memo board -> LLM knowledge preview
+    fireEvent.click(screen.getByRole("button", { name: "메모 보드" }));
+    expect(screen.getByRole("dialog")).toHaveTextContent("LLM 기반 개인 지식 관리·업무 보조 시스템");
+    fireEvent.click(screen.getByRole("button", { name: "2. 출처 표시" }));
+    expect(screen.getByRole("dialog")).toHaveTextContent("wiki/projects/qms-approval.md");
+    fireEvent.click(screen.getByRole("button", { name: "3. 승인 후 Inbox 저장" }));
+    fireEvent.click(screen.getByRole("button", { name: "승인하고 Inbox에 저장 체험" }));
+    expect(screen.getByRole("dialog")).toHaveTextContent("Inbox 초안 저장 승인됨");
+  });
+
+  it("routes character over the wooden bridge when crossing to the treasure box", () => {
+    const boxObj = OVERWORLD_OBJECTS.find((item) => item.id === "box")!;
+    const path = buildWalkPath(INITIAL_PLAYER_POS, boxObj.approach);
+
+    expect(path.length).toBeGreaterThan(2);
+    expect(path).toContainEqual(BRIDGE_MID);
+    expect(isWalkable(BRIDGE_MID.x, BRIDGE_MID.y)).toBe(true);
+    expect(isWalkable(boxObj.approach.x, boxObj.approach.y)).toBe(true);
+    // Stream water above the bridge must remain blocked
+    expect(isWalkable(58, 38)).toBe(false);
   });
 
   it("lists the academic workflow project first", () => {
@@ -51,24 +106,40 @@ describe("home page", () => {
   it("identifies personal and academic projects separately from company work", () => {
     render(<HomePage />);
 
-    expect(screen.getByRole("link", { name: /LLM 기반 개인 지식 관리/ })).toHaveTextContent("개인 프로젝트");
-    expect(screen.getByRole("link", { name: /울산대학교 학사·입학 업무 시스템/ })).toHaveTextContent("업무 프로젝트");
-    expect(screen.getByRole("link", { name: /LG전자 소비자 VoC/ })).toHaveTextContent("산학 프로젝트");
+    expect(
+      screen.getByRole("link", { name: /LLM 기반 개인 지식 관리/ }),
+    ).toHaveTextContent("개인 프로젝트");
+    expect(
+      screen.getByRole("link", { name: /울산대학교 학사·입학 업무 시스템/ }),
+    ).toHaveTextContent("업무 프로젝트");
+    expect(
+      screen.getByRole("link", { name: /LG전자 소비자 VoC/ }),
+    ).toHaveTextContent("산학 프로젝트");
   });
 
   it("reorders and filters projects by target role track", () => {
     render(<HomePage />);
 
     fireEvent.click(screen.getByRole("button", { name: "AX·AI 업무 자동화" }));
-    expect(screen.getByRole("status")).toHaveTextContent(/AX·AI 업무 자동화.*사례/);
+    expect(screen.getByRole("status")).toHaveTextContent(
+      /AX·AI 업무 자동화.*사례/,
+    );
     const axLinks = screen.getAllByRole("link", { name: /프로젝트 보기/ });
     expect(axLinks[0]).toHaveAttribute("href", "/projects/excel-data-converter");
-    expect(axLinks[1]).toHaveAttribute("href", "/projects/wiki-knowledge-system");
+    expect(axLinks[1]).toHaveAttribute(
+      "href",
+      "/projects/wiki-knowledge-system",
+    );
 
-    fireEvent.click(screen.getByRole("button", { name: "에이전트 도구·AI 개발 지원" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "에이전트 도구·AI 개발 지원" }),
+    );
     const agentLinks = screen.getAllByRole("link", { name: /프로젝트 보기/ });
     expect(agentLinks[0]).toHaveAttribute("href", "/projects/toki-status-tray");
-    expect(agentLinks[1]).toHaveAttribute("href", "/projects/porta-mobile-remote");
+    expect(agentLinks[1]).toHaveAttribute(
+      "href",
+      "/projects/porta-mobile-remote",
+    );
 
     fireEvent.click(screen.getByRole("button", { name: "전체 보기" }));
     expect(screen.getAllByRole("link", { name: /프로젝트 보기/ })).toHaveLength(

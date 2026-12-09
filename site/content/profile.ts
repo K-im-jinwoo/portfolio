@@ -7,6 +7,7 @@ export const profile = {
   headline:
     "C#·React 업무 시스템을 개발하며 반복 업무를 AI로 자동화합니다.",
   email: "jwkim6166@gmail.com",
+  github: "https://github.com/K-im-jinwoo",
   intro:
     "2024년 7월부터 (주)하이텍정보시스템에서 C#·.NET 기반 학사·MES와 React·TypeScript 기반 QMS·모니터링 화면 개발·유지보수에 참여하고 있습니다. 기존 MSSQL 프로시저와 사내 API를 연동해 권한·승인 상태별 업무 흐름을 실제 운영 환경에 반영해 왔으며, 반복하던 Excel 코드 변환과 개인 지식 관리(LLM WIKI)로 AI 업무 자동화 영역을 넓히고 있습니다. 자동화 도구와 개인 프로젝트에서는 요구사항·샘플 전달과 실행 결과 확인을 맡고, 코드와 테스트 구현은 AI 코딩 도구에 위임해 역할을 구분합니다.",
   experience: [
