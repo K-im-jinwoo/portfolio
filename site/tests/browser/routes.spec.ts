@@ -6,6 +6,7 @@ import { assertLayout, ready } from "./helpers";
 
 const routes = [
   { path: "/", title: profile.headline, status: 200 },
+  { path: "/studio", title: "진프로의 작업실", status: 200 },
   { path: "/about", title: "경력과 기술", status: 200 },
   ...projects.map((project) => ({ path: `/projects/${project.slug}`, title: project.title, status: 200 })),
   { path: "/projects/missing-project", title: "페이지를 찾을 수 없습니다.", status: 404 },
@@ -23,7 +24,7 @@ for (const route of routes) {
     expect(await page.evaluate(() => [...document.images].every((image) => image.complete && image.naturalWidth > 0))).toBe(true);
     expect(await page.evaluate(() => [...document.fonts].some((font) => font.family.includes("Noto Sans KR") && font.status === "loaded"))).toBe(true);
     await assertLayout(page);
-    const accessibility = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+    const accessibility = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
     expect(accessibility.violations.map(({ id, nodes }) => ({ id, count: nodes.length }))).toEqual([]);
     expect(errors).toEqual([]);
     // Review evidence only. Never write or replace a comparison baseline here.

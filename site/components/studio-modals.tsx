@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   Check,
@@ -142,22 +142,53 @@ type WikiStepId = 'search' | 'source' | 'inbox';
 
 export function StudioModal({ activeModal, onClose }: StudioModalProps) {
   const titleId = useId();
+  const backdropRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
   const [copied, setCopied] = useState(false);
   const [tokiScenario, setTokiScenario] = useState<TokiScenarioId>('running');
   const [customFiveHour, setCustomFiveHour] = useState<number>(76);
   const [wikiStep, setWikiStep] = useState<WikiStepId>('search');
   const [inboxApproved, setInboxApproved] = useState(false);
 
-  useEffect(() => {
-    if (!activeModal) return;
+  useLayoutEffect(() => {
+    if (!activeModal || !backdropRef.current) return;
+
+    // Inert each branch outside the modal, including the page header and footer.
+    const background: HTMLElement[] = [];
+    for (let branch: HTMLElement | null = backdropRef.current; branch && branch !== document.body; branch = branch.parentElement) {
+      for (const sibling of Array.from(branch.parentElement?.children ?? [])) {
+        if (sibling !== branch && sibling instanceof HTMLElement && !sibling.hasAttribute('inert')) {
+          sibling.setAttribute('inert', '');
+          background.push(sibling);
+        }
+      }
+    }
+    closeButtonRef.current?.focus();
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
         onClose();
       }
+      if (event.key !== 'Tab' || !dialogRef.current) return;
+      const focusable = Array.from(dialogRef.current.querySelectorAll<HTMLElement>(
+        'a[href], button, input, select, textarea, [tabindex]',
+      )).filter((element) => element.tabIndex >= 0 && !element.matches(':disabled') && element.getClientRects().length > 0);
+      const first = focusable[0];
+      const last = focusable.at(-1);
+      const focused = document.activeElement;
+      if (!focusable.some((element) => element === focused) ||
+          (event.shiftKey ? focused === first : focused === last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first)?.focus();
+      }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      background.forEach((element) => element.removeAttribute('inert'));
+    };
   }, [activeModal, onClose]);
 
   useEffect(() => {
@@ -187,20 +218,23 @@ export function StudioModal({ activeModal, onClose }: StudioModalProps) {
 
   return (
     <div
+      ref={backdropRef}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
       style={{ backgroundColor: 'rgba(15, 16, 18, 0.36)' }}
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="mobile-scroll-safe relative max-h-[88vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[var(--line)] bg-[var(--canvas)] p-5 shadow-xl sm:p-7"
+        className="mobile-scroll-safe relative max-h-[88vh] w-full max-w-xl overflow-y-auto overscroll-contain rounded-2xl border border-[var(--line)] bg-[var(--canvas)] p-5 shadow-xl sm:p-7"
         onClick={(event) => event.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
+          ref={closeButtonRef}
           aria-label="모달 닫기"
           className="absolute right-4 top-4 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--line)] bg-[var(--canvas)] text-[var(--secondary-ink)] transition-colors hover:border-[var(--ink)] hover:text-[var(--ink)]"
         >
@@ -335,7 +369,7 @@ export function StudioModal({ activeModal, onClose }: StudioModalProps) {
                 id={titleId}
                 className="mt-3 text-xl font-bold tracking-tight text-[var(--ink)] sm:text-2xl"
               >
-                Toki — 멀티 AI 에이전트 모니터
+                Toki 에이전트 모니터
               </h3>
               <p className="mt-1 text-sm leading-6 text-[var(--secondary-ink)]">
                 Codex · Antigravity(Gemini/3P) · Claude Code의 세션 상태와 사용
@@ -366,6 +400,8 @@ export function StudioModal({ activeModal, onClose }: StudioModalProps) {
                   <img
                     src={isLowQuota || tokiScenario !== 'running' ? '/overworld/toki-active.png' : '/overworld/toki-idle.png'}
                     alt="Toki 마스코트 상태 아이콘"
+                    width={380}
+                    height={420}
                     className="h-11 w-10 shrink-0 object-contain"
                   />
                   <div>

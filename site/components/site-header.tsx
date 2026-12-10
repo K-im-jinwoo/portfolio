@@ -1,6 +1,11 @@
+'use client';
+
+import { usePathname } from 'next/navigation';
 import { profile } from '@/content/profile';
 
 export function SiteHeader() {
+  if (usePathname() === '/studio') return null;
+
   return (
     <header className="border-b border-[var(--line)] bg-[var(--canvas)]">
       <nav
@@ -13,7 +18,7 @@ export function SiteHeader() {
         >
           {profile.nameKo}
         </a>
-        <div className="flex items-center gap-1 text-sm font-medium text-[var(--secondary-ink)] sm:gap-3">
+        <div className="flex items-center gap-x-1 text-sm font-medium text-[var(--secondary-ink)] sm:gap-x-3">
           <a className="nav-link" href="/#work">
             프로젝트
           </a>
@@ -22,6 +27,9 @@ export function SiteHeader() {
           </a>
           <a className="nav-link" href="#contact">
             연락처
+          </a>
+          <a className="nav-link" href="/studio">
+            작업실
           </a>
         </div>
       </nav>

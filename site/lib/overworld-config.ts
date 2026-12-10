@@ -36,6 +36,7 @@ export const INITIAL_PLAYER_POS: Point = { x: 35.5, y: 69.5 };
 export const BRIDGE_WEST_ENTRY: Point = { x: 53.5, y: 69.5 };
 export const BRIDGE_WEST_RAMP: Point = { x: 59.0, y: 62.0 };
 export const BRIDGE_MID: Point = { x: 65.5, y: 55.8 };
+export const BRIDGE_RAIL_DEMO_POS: Point = { x: 64.5, y: 63.5 };
 export const BRIDGE_EAST_EXIT: Point = { x: 73.2, y: 50.8 };
 export const RIGHT_MEADOW_ENTRY: Point = { x: 78.5, y: 47.2 };
 

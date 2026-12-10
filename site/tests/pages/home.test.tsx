@@ -1,10 +1,12 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import HomePage from "@/app/page";
+import StudioPage from "@/app/studio/page";
 import { projects } from "@/content/projects";
 import { profile } from "@/content/profile";
 import {
   BRIDGE_MID,
+  BRIDGE_RAIL_DEMO_POS,
   buildWalkPath,
   INITIAL_PLAYER_POS,
   isWalkable,
@@ -12,7 +14,7 @@ import {
 } from "@/lib/overworld-config";
 
 describe("home page", () => {
-  it("shows identity, playable studio overworld, and every project link", () => {
+  it("shows identity, the static studio entry, and every project link", () => {
     render(<HomePage />);
 
     expect(
@@ -21,11 +23,8 @@ describe("home page", () => {
         name: profile.headline,
       }),
     ).toBeInTheDocument();
-    expect(screen.getByTestId("studio-room-card")).toBeInTheDocument();
-    expect(screen.getByTestId("overworld-player")).toBeInTheDocument();
-    expect(
-      screen.getByAltText("진프로의 2D RPG 작업실 앞마당"),
-    ).toBeInTheDocument();
+    expect(screen.getByTestId("studio-entry-card")).toHaveAttribute("href", "/studio");
+    expect(screen.queryByTestId("studio-stage")).not.toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: /프로젝트 보기/ })).toHaveLength(
       projects.length,
     );
@@ -35,14 +34,14 @@ describe("home page", () => {
     render(<HomePage />);
 
     expect(
-      screen.getByText(`${profile.nameKo} · ${profile.role}`),
+      screen.getByText(profile.role),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "대표 사례 보기" }),
     ).toHaveAttribute("href", "/#work");
-    expect(screen.getByRole("link", { name: "연락하기" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "작업실 들어가기" })).toHaveAttribute(
       "href",
-      "#contact",
+      "/studio",
     );
 
     const hero = screen.getByTestId("home-hero");
@@ -52,25 +51,47 @@ describe("home page", () => {
     ).toBeInTheDocument();
   });
 
+  it("toggles the studio bridge rail while keeping the character in place", () => {
+    render(<StudioPage />);
+    const demo = screen.getByTestId("bridge-rail-demo");
+    const toggle = within(demo).getByTestId("bridge-rail-toggle");
+    const rail = within(demo).getByAltText("다리 앞쪽 난간");
+    const character = within(demo).getByAltText("다리 중앙의 캐릭터");
+
+    expect(toggle).toHaveAttribute("aria-pressed", "true");
+    expect(rail).toBeVisible();
+    expect(character).toHaveStyle({ left: `${BRIDGE_RAIL_DEMO_POS.x}%`, top: `${BRIDGE_RAIL_DEMO_POS.y}%` });
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-pressed", "false");
+    expect(rail).not.toBeVisible();
+    expect(character).toBeVisible();
+    fireEvent.click(toggle);
+    expect(rail).toBeVisible();
+  });
+
   it("opens interactive modals for box, Toki, and memo board objects", () => {
-    render(<HomePage />);
+    render(<StudioPage />);
 
     // 1. Box -> Digital Business Card
-    fireEvent.click(screen.getByRole("button", { name: "명함 상자" }));
+    const dock = screen.getByRole("group", { name: "작업실 스테이션" });
+    const box = within(dock).getByRole("button", { name: "보물상자" });
+    fireEvent.click(box);
+    expect(screen.getByRole("button", { name: "모달 닫기" })).toHaveFocus();
     expect(screen.getByRole("dialog")).toHaveTextContent(profile.email);
     expect(screen.getByRole("dialog")).toHaveTextContent("github.com/K-im-jinwoo");
     fireEvent.click(screen.getByRole("button", { name: "모달 닫기" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(box).toHaveFocus();
 
     // 2. Toki -> Multi-agent monitor simulator
     fireEvent.click(screen.getByRole("button", { name: "Toki" }));
-    expect(screen.getByRole("dialog")).toHaveTextContent("Toki — 멀티 AI 에이전트 모니터");
+    expect(screen.getByRole("dialog")).toHaveTextContent("Toki 에이전트 모니터");
     fireEvent.click(screen.getByRole("button", { name: "한도 임박" }));
     expect(screen.getByRole("dialog")).toHaveTextContent("14% (저잔여 알림)");
     fireEvent.click(screen.getByRole("button", { name: "모달 닫기" }));
 
     // 3. Memo board -> LLM knowledge preview
-    fireEvent.click(screen.getByRole("button", { name: "메모 보드" }));
+    fireEvent.click(screen.getByRole("button", { name: "지식 보드" }));
     expect(screen.getByRole("dialog")).toHaveTextContent("LLM 기반 개인 지식 관리·업무 보조 시스템");
     fireEvent.click(screen.getByRole("button", { name: "2. 출처 표시" }));
     expect(screen.getByRole("dialog")).toHaveTextContent("wiki/projects/qms-approval.md");
