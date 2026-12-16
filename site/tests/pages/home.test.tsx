@@ -24,8 +24,12 @@ describe("home page", () => {
     expect(screen.queryByRole("link",{name:/작업실/})).not.toBeInTheDocument();
     const links=screen.getAllByRole("link",{name:/자세히 보기/});
     const paths=links.map(link=>link.getAttribute("href"));
-    expect(paths).toHaveLength(9);
+    expect(paths).toHaveLength(8);
     expect(paths).not.toContain("/projects/excel-data-converter");
+    expect(paths).not.toContain("/projects/excel-export-optimization");
+    const career = within(screen.getByRole("region", { name: "경력" }));
+    expect(career.getByText("2024.07 ~ 2026.01")).toBeInTheDocument();
+    expect(career.getByText("2026.02 ~ 현재")).toBeInTheDocument();
     expect(paths.slice(0,3)).toEqual(["/projects/qms-approval-system","/projects/production-quality-dashboard","/projects/porta-mobile-remote"]);
     expect([...paths].sort()).toEqual(projects.map(p=>"/projects/"+p.slug).sort());
     for(const link of links){
@@ -38,7 +42,7 @@ describe("home page", () => {
     render(<HomePage />);
     const thumbnails=within(screen.getByRole("navigation",{name:"프로젝트 선택"}));
     const choices=thumbnails.getAllByRole("button");
-    expect(choices).toHaveLength(9);
+    expect(choices).toHaveLength(8);
     expect(choices[0]).toHaveAttribute("aria-current","true");
     fireEvent.click(screen.getByRole("button",{name:"이전 프로젝트"}));
     expect(choices[choices.length - 1]).toHaveAttribute("aria-current","true");
@@ -50,9 +54,12 @@ describe("home page", () => {
     expect(screen.getByText("소비자 리뷰 분석").closest("article")).toHaveTextContent("산학 프로젝트");
   });
 
-  it("shows what changed in each personal and university project card", () => {
+  it("shows what changed in each of the eight project cards", () => {
     render(<HomePage />);
     const cards = [
+      ["품질 검사와 승인", "자신이 맡은 단계에서만 승인"],
+      ["생산·품질 대시보드", "작업 상태를 색으로 구분"],
+      ["학사·입학 업무 시스템", "20개 탭"],
       ["Porta", "휴대폰으로 변경 내용을 읽고 승인"],
       ["Toki · AI 도구 모니터", "도구별 남은 사용량"],
       ["개인 WIKI", "답과 원문 위치"],

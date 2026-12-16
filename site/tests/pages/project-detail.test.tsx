@@ -8,7 +8,7 @@ import { getProjectBySlug, projects } from "@/content/projects";
 
 describe("project detail routes", () => {
   it("generates one route for every project", () => {
-    expect(generateStaticParams()).toHaveLength(9);
+    expect(generateStaticParams()).toHaveLength(8);
     expect(generateStaticParams()).toEqual(
       projects.map(({ slug }) => ({ slug })),
     );
@@ -68,11 +68,12 @@ describe("project detail routes", () => {
     expect(screen.getByRole("heading", { name: "확인 기록" }).id).toBe("verification");
   });
 
-  it("returns not-found for the retired converter", async () => {
-    await expect(
-      ProjectPage({ params: Promise.resolve({ slug: "excel-data-converter" }) }),
-    ).rejects.toThrow("NEXT_NOT_FOUND");
-  });
+  it.each(["excel-data-converter", "excel-export-optimization"])(
+    "returns not-found for retired route %s",
+    async (slug) => {
+      await expect(ProjectPage({ params: Promise.resolve({ slug }) })).rejects.toThrow("NEXT_NOT_FOUND");
+    },
+  );
 
   it("keeps review participation estimates in the limits section", async () => {
     render(await ProjectPage({ params: Promise.resolve({ slug: "consumer-review-dashboard" }) }));
@@ -133,7 +134,7 @@ describe("project detail routes", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("omits unavailable optional evidence sections", async () => {
+  it("renders academic records, transfer stages and admissions evidence", async () => {
     render(
       await ProjectPage({
         params: Promise.resolve({ slug: "academic-transfer-workflow" }),
@@ -143,8 +144,12 @@ describe("project detail routes", () => {
     expect(
       screen.getByRole("heading", { name: "한눈에 보는 결과" }),
     ).toBeInTheDocument();
-    const comparison = getProjectBySlug("academic-transfer-workflow")?.comparison;
-    expect(Boolean(screen.queryByRole("heading", { name: "개선 전후" }))).toBe(Boolean(comparison?.before.length && comparison.after.length));
+    expect(screen.getByRole("heading", { name: "개선 전후" })).toBeInTheDocument();
+    expect(screen.getByText("2024.07 — 2026.01")).toBeInTheDocument();
+    expect(screen.getByText(/20개 탭에서/)).toHaveTextContent("통합학적조회");
+    expect(screen.getByText(/7개 탭에서/)).toHaveTextContent("승인 처리");
+    expect(screen.getByText(/23개 전형 화면/)).toHaveTextContent("편입학 7개");
+    expect(screen.queryByTestId("project-visual-gallery")).not.toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "적용 범위와 한계" }),
     ).toBeInTheDocument();
@@ -163,6 +168,21 @@ describe("project detail routes", () => {
     expect(screen.getByTestId("system-architecture")).toBeInTheDocument();
     expect(screen.getByText("QC 별도 승인 경로")).toBeInTheDocument();
     expect(screen.getByText("사용자 권한 확인")).toBeInTheDocument();
+    expect(screen.getByText(/exportDataGrid/)).toHaveTextContent("ExcelJS");
+    expect(screen.getByText(/300px/)).toHaveTextContent("JPEG");
+    expect(screen.queryByText(/PM2/)).not.toBeInTheDocument();
+  });
+
+  it("shows the web charts and WinForms export together on the production page", async () => {
+    render(await ProjectPage({ params: Promise.resolve({ slug: "production-quality-dashboard" }) }));
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("생산·품질 대시보드 및 MES 업무 개선");
+    const flow = screen.getByTestId("system-architecture");
+    expect(flow).toHaveTextContent("업체별 × 불량유형");
+    expect(flow).toHaveTextContent("Matrix HeatMap");
+    expect(flow).toHaveTextContent("FtpWebResponse의 Stream");
+    expect(screen.getByText(/400px/)).toHaveTextContent("150px");
+    expect(screen.getByText(/10초마다/)).toHaveTextContent("5초마다");
+    expect(screen.queryByText(/DevExtreme/)).not.toBeInTheDocument();
   });
 
   it("omits optional evidence sections backed only by empty arrays", async () => {

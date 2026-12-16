@@ -11,7 +11,10 @@ import { capabilities, profile } from "@/content/profile";
 
 describe("portfolio content", () => {
   it("partitions unique project URLs into featured and supporting work", () => {
-    expect(projects).toHaveLength(9);
+    expect(projects).toHaveLength(8);
+    expect(projects.filter((p) => p.projectKind === "업무 프로젝트")).toHaveLength(3);
+    expect(projects.filter((p) => p.projectKind === "개인 프로젝트")).toHaveLength(4);
+    expect(projects.filter((p) => p.projectKind === "산학 프로젝트")).toHaveLength(1);
     expect(new Set(projects.map((project) => project.slug)).size).toBe(projects.length);
     expect(featuredProjects.length).toBeGreaterThan(0);
     expect(additionalProjects.length).toBeGreaterThan(0);
@@ -38,7 +41,6 @@ describe("portfolio content", () => {
     ]);
     expect(additionalProjects.map(({ slug }) => slug)).toEqual([
       "production-quality-dashboard",
-      "excel-export-optimization",
       "consumer-review-dashboard",
       "toki-status-tray",
       "market-research-agent",
@@ -51,10 +53,8 @@ describe("portfolio content", () => {
       .toEqual(["wiki-knowledge-system", "porta-mobile-remote"]);
   });
 
-  it("separates the reader summary, technical decisions and limits in all five case studies", () => {
-    const studies = projects.filter(({ projectKind }) => projectKind !== "업무 프로젝트");
-    expect(studies).toHaveLength(5);
-    for (const project of studies) {
+  it("separates the reader summary, technical decisions and limits in every case study", () => {
+    for (const project of projects) {
       const { summary, snapshot, comparison, discovery, decisions, limits } = project;
       expect(comparison?.before).toHaveLength(2);
       expect(comparison?.after).toHaveLength(2);
@@ -92,22 +92,52 @@ describe("portfolio content", () => {
     );
   });
 
-  it("explains why the Excel export image strategy was selected", () => {
-    const excelExport = getProjectBySlug("excel-export-optimization");
-
-    expect(excelExport?.decisions?.join(" ")).toMatch(/대신|줄였습니다|적용했습니다/);
+  it("keeps academic records, transfer stages and admissions screens distinct", () => {
+    const academic = getProjectBySlug("academic-transfer-workflow")!;
+    expect(academic.period).toBe("2024.07 — 2026.01");
+    expect(academic.comparison?.after.join(" ")).toContain("통합학적조회 20개 탭");
+    expect(academic.decisions).toEqual(expect.arrayContaining([
+      expect.stringContaining("선택한 탭의 UserControl"),
+      expect.stringMatching(/학적 반영 서비스.*최종 승인 시 호출/),
+    ]));
+    expect(JSON.stringify(academic.system)).toMatch(/7개 탭.*Excel.*WebMethod.*프로시저/);
+    const evidence = academic.verification.join(" ");
+    expect(evidence).toMatch(/2024-07-16.*2026-01-08.*982개.*병합.*642개/);
+    expect(evidence).toMatch(/신입학 16개.*편입학 7개.*23개 전형 화면/);
+    const link = capabilities.find(({ href }) => href === "/projects/academic-transfer-workflow");
+    expect(link?.description).toContain("20개 탭 통합학적조회");
   });
 
-  it("captures the evidence-backed Excel export diagnosis and safeguards", () => {
-    const excelExport = getProjectBySlug("excel-export-optimization");
-    const allText = JSON.stringify(excelExport);
+  it("distinguishes the monitoring web screens from MES spreadsheet output", () => {
+    const production = getProjectBySlug("production-quality-dashboard")!;
+    expect(production.title).toBe("생산·품질 대시보드 및 MES 업무 개선");
+    expect(production.period).toBe("2026.02 — 현재");
+    expect(production.stack).toEqual([
+      "Next.js", "React", "TypeScript", "TanStack Query", "Chart.js", "Tailwind CSS",
+      "C#", ".NET WinForms", "DevExpress Spreadsheet", "MSSQL 연동",
+    ]);
+    const flow = JSON.stringify(production.architecture);
+    expect(flow).toMatch(/6종.*업체별 × 불량유형.*chartjs-chart-matrix.*Matrix HeatMap/);
+    expect(flow).toMatch(/FtpWebResponse.*Stream.*PAFC 16컬럼.*SOFC 10컬럼.*using.*finally/);
+    expect(flow).toContain("3초 동안 강조");
+    const choices = production.decisions?.join(" ");
+    expect(choices).toMatch(/2열.*24호기.*경과\/지연·진행·완료·중단/);
+    expect(choices).toMatch(/긴 변.*400px.*HighQualityBicubic.*150px/);
+    expect(choices).toMatch(/DocumentUnit\.Document.*4개 슬롯.*비율.*중앙/);
+    const evidence = production.verification.join(" ");
+    expect(evidence).toMatch(/6개 화면.*준비현황.*10초.*5개 화면.*5초/);
+    expect(evidence).toMatch(/웹 저장소.*46개.*WinForms MES 저장소 전체.*257개.*JH060_003/);
+    expect(production.limits.join(" ")).toMatch(/DB Polling.*상태등.*고정값.*AI 코딩 도구/);
+    expect(JSON.stringify(production)).not.toMatch(/DevExtreme|납기 임박|공정별 HeatMap|4,500px|3\.6MB|byte\[\]/);
+  });
 
-    expect(excelExport?.snapshot.problem).toContain("4,500px");
-    expect(excelExport?.snapshot.problem).toContain("3.6MB");
-    expect(excelExport?.snapshot.change).toContain("Stream");
-    expect(excelExport?.decisions?.join(" ")).toContain("400px");
-    expect(excelExport?.metrics).toEqual([]);
-    expect(allText).toMatch(/측정|측정치/);
+  it("keeps implementation limits separate from the business case summaries", () => {
+    expect(Object.values(profile.skills).flat()).not.toContain("PM2");
+    for (const project of projects.filter((p) => p.projectKind === "업무 프로젝트")) {
+      const { limits, ...body } = project;
+      expect(JSON.stringify(body)).not.toMatch(/PM2|AI 코딩 도구|\.sql 커밋|측정하지/);
+      expect(limits.join(" ")).toMatch(/프로시저.*\.sql 커밋은 0건/);
+    }
   });
 
   it("separates explicit WIKI memo requests from guarded edits and stale reads", () => {
@@ -149,22 +179,24 @@ describe("portfolio content", () => {
     expect(evidence).toMatch(/Telegram.*동기 브리지.*12월.*Slack/);
   });
 
-  it("describes QMS approval as the representative workflow", () => {
-    const qms = getProjectBySlug("qms-approval-system");
-
-    expect(qms?.period).toContain("2025.08.14");
-    expect(qms?.snapshot.problem).toContain("승인");
-    expect(qms?.snapshot.problem).toContain("권한");
-    expect(qms?.snapshot.change).toContain("QC");
-    expect(qms?.architecture?.router.label).toContain("승인");
-    expect(
-      qms?.architecture?.branches
-        .flatMap(({ steps }) => steps)
-        .map(({ label, detail }) => `${label} ${detail}`)
-        .join(" "),
-    ).toContain("승인");
-    expect(qms?.verification.join(" ")).toContain("실제 운영");
-    expect(qms?.limits.join(" ")).toContain("프로시저");
+  it("documents QMS permissions, saved changes and browser-side Excel export", () => {
+    const qms = getProjectBySlug("qms-approval-system")!;
+    expect(qms.period).toBe("2025.08.14 — 2026.04.02");
+    expect(qms.stack).toEqual([
+      "Next.js", "React", "TypeScript", "DevExtreme", "TanStack Query", "ExcelJS", "MSSQL 연동",
+    ]);
+    const flow = JSON.stringify(qms.architecture);
+    expect(flow).toMatch(/GA0010.*GA0020.*GA0030/);
+    expect(flow).toMatch(/Inspector·Reviewer·Approval.*\*_BTN_YN_\*.*CONFIRM/);
+    expect(flow).toMatch(/목록·승인 상태·권한.*invalidateQueries.*3종/);
+    const choices = qms.decisions?.join(" ");
+    expect(choices).toMatch(/CR0020.*캐시 키.*FB0010.*되돌린.*원본.*필드/);
+    expect(choices).toMatch(/Promise\.all.*병렬.*Map/);
+    const evidence = qms.verification.join(" ");
+    expect(evidence).toMatch(/644개.*227개.*35\.2%.*병합.*177개/);
+    expect(evidence).toMatch(/DA0010·DA0011.*exportDataGrid.*ExcelJS.*직접 구현/);
+    expect(evidence).toMatch(/Canvas.*300px.*JPEG.*0\.7.*\/api\/proxy-image.*max-age=86400/);
+    expect(evidence).toMatch(/실제 운영.*BaseDialog.*AlertDialog.*VerticalGrid/);
   });
 
   it("maps every role track to valid projects and defines verification scope", () => {

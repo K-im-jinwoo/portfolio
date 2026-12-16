@@ -36,13 +36,16 @@ export const profile = {
       ".NET Framework",
       "DevExpress",
       "DevExtreme",
+      "TanStack Query",
+      "Chart.js",
+      "Tailwind CSS",
+      "ExcelJS",
     ],
     "데이터 · 운영 연계": [
       "MSSQL (기존 Stored Procedure·API 연계)",
       "REST API 연동",
       "VBA 매크로 삽입·코드 변환",
       "Git",
-      "PM2",
     ],
     "AI 도구 활용 구축 (개인·자동화)": [
       "Python",
@@ -61,7 +64,7 @@ export const capabilities = [
   {
     title: "학사·입학 업무 화면 개발·유지보수",
     description:
-      "7개 탭 전과 처리, 16개 탭 통합학적조회, 23개 입학전형 확정 처리 등 실제 운영 학사 화면 개발에 참여했습니다.",
+      "7개 탭 전과 처리, 20개 탭 통합학적조회, 입학전형 23개 화면의 확정 처리 등 실제 운영 학사 화면 개발에 참여했습니다.",
     href: "/projects/academic-transfer-workflow",
   },
   {

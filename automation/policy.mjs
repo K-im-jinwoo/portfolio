@@ -3,7 +3,7 @@ export const policyVersion = "portfolio-v1";
 export const roles = ["selector", "writer", "content-reviewer", "code-reviewer", "design-reviewer"];
 export const requiredChecks = ["unit", "build", "browser"];
 export const baselineSlugs = [
-  "wiki-knowledge-system", "porta-mobile-remote", "excel-export-optimization",
+  "wiki-knowledge-system", "porta-mobile-remote", "production-quality-dashboard",
   "qms-approval-system", "academic-transfer-workflow", "lg-voc-dashboard",
 ];
 
