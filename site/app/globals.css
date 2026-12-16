@@ -97,6 +97,28 @@ a {
   letter-spacing: -0.045em;
 }
 
+.home-title {
+  max-width: 10em;
+  font-size: clamp(1.875rem, 9.4vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.045em;
+  animation: title-enter 420ms ease-out;
+}
+
+@media (min-width: 768px) {
+  .home-title {
+    font-size: clamp(2.125rem, 4.4vw, 3.5rem);
+  }
+}
+
+@keyframes title-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
 .section-title {
   font-size: clamp(1.5rem, 2.6vw, 2.25rem);
   font-weight: 700;
@@ -117,11 +139,12 @@ a {
 
 .project-card {
   background: var(--canvas);
-  transition: border-color 150ms ease;
+  transition: border-color 180ms ease, transform 180ms ease;
 }
 
-.project-card:hover {
+.project-card:is(:hover, :focus-visible) {
   border-color: var(--secondary-ink);
+  transform: translateY(-2px);
 }
 
 .project-kind,
@@ -132,6 +155,19 @@ a {
 .project-kind {
   padding: 0.25rem 0.625rem;
   border-radius: 999px;
+}
+
+.work-section .project-kind {
+  padding: 0;
+  background: none;
+  font-weight: 600;
+}
+
+@media (min-width: 360px) {
+  .work-section .project-kind + span {
+    padding-left: 0.5rem;
+    border-left: 1px solid var(--line);
+  }
 }
 
 .project-arrow {
@@ -169,8 +205,58 @@ a {
   background: var(--canvas);
 }
 
-.nav-link {
-  padding-inline: 0.5rem;
+.nav-link,
+.work-filter {
+  position: relative;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+}
+
+.work-filter {
+  min-height: 2.75rem;
+  padding-bottom: 0.75rem;
+  cursor: pointer;
+  color: var(--secondary-ink);
+  font-size: 0.875rem;
+}
+
+.work-filter[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.nav-link::after,
+.work-filter::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: var(--ink);
+  transform: scaleX(0);
+  transition: transform 180ms ease;
+}
+
+.nav-link::after {
+  bottom: 0.35rem;
+}
+
+.nav-link:hover::after,
+.work-filter:hover::after,
+.work-filter[aria-pressed="true"]::after {
+  transform: scaleX(1);
+}
+
+@media (min-width: 1024px) {
+  .work-filter {
+    padding-bottom: 1.75rem;
+  }
+}
+
+@media (max-width: 379px) {
+  .nav-link,
+  .work-filter {
+    font-size: 0.8125rem;
+  }
 }
 
 .action-primary,
@@ -190,7 +276,6 @@ a {
 }
 
 .nav-link:hover {
-  background: color-mix(in srgb, var(--canvas), var(--line) 45%);
   color: var(--ink);
 }
 
@@ -283,11 +368,15 @@ a {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    transition: none !important;
-    animation: none !important;
+  /* Only the portfolio home keeps its motion, including viewport scrolling. */
+  :root:not(:has(> body > main.portfolio)) {
+    &,
+    & *,
+    & *::before,
+    & *::after {
+      scroll-behavior: auto !important;
+      transition: none !important;
+      animation: none !important;
+    }
   }
 }

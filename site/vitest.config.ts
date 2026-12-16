@@ -5,6 +5,8 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "."),
+      "next/link": "vinext/shims/link",
+      "next/image": "vinext/shims/image",
       "next/navigation": path.resolve(
         import.meta.dirname,
         "tests/stubs/next-navigation.ts",

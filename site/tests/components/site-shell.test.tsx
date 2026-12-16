@@ -18,11 +18,11 @@ describe("site shell", () => {
     );
     expect(screen.getByRole("link", { name: "프로젝트" })).toHaveAttribute(
       "href",
-      "/#work",
+      "#work",
     );
-    expect(screen.getByRole("link", { name: "소개" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "경력" })).toHaveAttribute(
       "href",
-      "/about",
+      "#career",
     );
     expect(screen.getByRole("link", { name: "연락처" })).toHaveAttribute(
       "href",

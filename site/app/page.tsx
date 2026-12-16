@@ -1,35 +1,63 @@
-import { ArrowDown, ArrowUpRight } from 'lucide-react';
-import { StudioEntryCard } from '@/components/studio-entry-card';
+import Link from 'next/link';
+import { Intro } from '@/components/intro';
 import { WorkExplorer } from '@/components/work-explorer';
 import { profile } from '@/content/profile';
+import { showcase } from '@/content/showcase';
+import './home.css';
+
+const milestones = [
+  [
+    '2024.07 ~ 2026.02',
+    '학사·입학 시스템',
+    '전과 신청과 승인, 학적 조회, 입학 전형을 담당하는 화면을 개발하고 유지보수했습니다.',
+    'C# · ASP.NET · MSSQL',
+  ],
+  [
+    '2025.08 ~ 2026.04',
+    '품질관리 시스템',
+    '검사 결과 입력과 승인 화면을 개발하고, 담당자 권한에 따라 처리할 수 있는 업무를 구분했습니다.',
+    'React · TypeScript · Next.js',
+  ],
+  [
+    '2026.03 ~ 현재',
+    '생산·품질 모니터링',
+    '현장 요구사항을 정리해 AI에 화면 구현을 맡기고, 공정과 납기 데이터가 제대로 연결되는지 확인했습니다.',
+    'React · TypeScript · Chart.js',
+  ],
+];
 
 export default function HomePage() {
+  const job = profile.experience[0];
   return (
-    <main>
-      <section data-testid="home-hero" className="site-container py-5 sm:py-7 lg:py-8">
-        <div className="mobile-stack grid items-center gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-10">
-          <div className="min-w-0">
-            <p className="text-sm font-semibold text-[var(--secondary-ink)]">{profile.role}</p>
-            <h1 className="page-title mt-2 max-w-[21ch] text-balance !text-[clamp(1.65rem,2.75vw,2.4rem)]">
-              {profile.headline}
-            </h1>
-            <p className="mt-3 max-w-[54ch] text-sm leading-6 text-[var(--secondary-ink)] sm:text-base sm:leading-7">
-              학사·MES·QMS 운영 화면을 개발하고 유지보수합니다. 반복되는 Excel 코드 변환과
-              문서 정리는 AI 도구로 자동화해 실제로 쓰면서 확인합니다.
-            </p>
-            <div className="mt-5 flex flex-wrap items-center gap-2.5">
-              <a href="/#work" className="action-link action-primary">
-                대표 사례 보기 <ArrowDown size={16} aria-hidden="true" />
-              </a>
-              <a href="/studio" className="action-link">
-                작업실 들어가기 <ArrowUpRight size={16} aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-          <StudioEntryCard />
+    <main className="portfolio">
+      <Intro />
+      <section
+        className="career home-width mobile-stack"
+        id="career"
+        aria-labelledby="career-title"
+      >
+        <div>
+          <h2 className="home-heading" id="career-title">
+            경력
+          </h2>
+          <p className="employer">{job.organization}</p>
+          <p className="job-period">{job.period.replace(' — ', ' ~ ')}</p>
+          <Link href="/about" prefetch={false} className="text-link">
+            경력과 기술 더 보기
+          </Link>
         </div>
+        <ol className="timeline">
+          {milestones.map(([date, title, description, stack]) => (
+            <li key={title}>
+              <p className="job-period">{date}</p>
+              <h3>{title}</h3>
+              <p className="text-[var(--secondary-ink)]">{description}</p>
+              <p className="job-tools">{stack}</p>
+            </li>
+          ))}
+        </ol>
       </section>
-      <WorkExplorer />
+      <WorkExplorer items={showcase} />
     </main>
   );
 }

@@ -38,7 +38,7 @@ describe("portfolio content", () => {
       "market-research-agent",
       "qms-approval-system",
       "academic-transfer-workflow",
-      "lg-voc-dashboard",
+      "consumer-review-dashboard",
     ]));
     expect(featuredProjects.map(({ slug }) => slug)).toEqual([
       "academic-transfer-workflow",
@@ -50,7 +50,7 @@ describe("portfolio content", () => {
       "production-quality-dashboard",
       "market-research-agent",
       "excel-export-optimization",
-      "lg-voc-dashboard",
+      "consumer-review-dashboard",
     ]));
   });
 
@@ -111,7 +111,7 @@ describe("portfolio content", () => {
 
     expect(wiki?.projectKind).toBe("개인 프로젝트");
     expect(getProjectBySlug("market-research-agent")?.projectKind).toBe("개인 프로젝트");
-    expect(getProjectBySlug("lg-voc-dashboard")?.projectKind).toBe("산학 프로젝트");
+    expect(getProjectBySlug("consumer-review-dashboard")?.projectKind).toBe("산학 프로젝트");
     expect(getProjectBySlug("qms-approval-system")?.projectKind).toBe("업무 프로젝트");
     expect(getProjectBySlug("excel-data-converter")?.period).toBe("2026");
     expect(wiki?.metrics).toEqual([]);
@@ -124,18 +124,18 @@ describe("portfolio content", () => {
     expect(wiki?.snapshot.scope).toContain("검토 보조");
   });
 
-  it("describes the LG VOC project as labeling and visualization delivery", () => {
-    const lgVoc = getProjectBySlug("lg-voc-dashboard");
+  it("describes the consumer review project as labeling and visualization delivery", () => {
+    const reviewDashboard = getProjectBySlug("consumer-review-dashboard");
 
-    expect(lgVoc?.snapshot.problem).toContain("리뷰");
-    expect(lgVoc?.snapshot.role).toContain("3~4만");
-    expect(lgVoc?.stack).toContain("D3.js");
-    expect(lgVoc?.snapshot.change).toContain("워드클라우드");
-    expect(lgVoc?.snapshot.scope).toContain("사내 서버");
-    expect(lgVoc?.discovery).toContain("SVG");
-    expect(lgVoc?.decisions?.join(" ")).toContain("탭 전환");
-    expect(lgVoc?.verification.join(" ")).toContain("담당자 시연");
-    expect(lgVoc?.limits.join(" ")).toContain("정확도");
+    expect(reviewDashboard?.snapshot.problem).toContain("리뷰");
+    expect(reviewDashboard?.snapshot.role).toContain("3~4만");
+    expect(reviewDashboard?.stack).toContain("D3.js");
+    expect(reviewDashboard?.snapshot.change).toContain("워드클라우드");
+    expect(reviewDashboard?.snapshot.scope).toContain("사내 서버");
+    expect(reviewDashboard?.discovery).toContain("SVG");
+    expect(reviewDashboard?.decisions?.join(" ")).toContain("탭 전환");
+    expect(reviewDashboard?.verification.join(" ")).toContain("담당자 시연");
+    expect(reviewDashboard?.limits.join(" ")).toContain("정확도");
   });
 
   it("describes QMS approval as the representative workflow", () => {

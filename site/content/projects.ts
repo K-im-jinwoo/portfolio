@@ -120,10 +120,10 @@ export const projects: Project[] = [
     slug: "academic-transfer-workflow",
     projectKind: "업무 프로젝트",
     verificationScope: "실제 운영 시스템",
-    title: "울산대학교 학사·입학 업무 시스템",
+    title: "대학 학사·입학 업무 시스템",
     period: "2024.07 — 2026.02",
     role: "학사·입학 화면 개발·유지보수 참여 · 기존 DB 프로시저 연계",
-    context: "울산대학교 학사·입학 시스템 / 실제 운영 시스템",
+    context: "대학 학사·입학 시스템 / 실제 운영 시스템",
     stack: [
       "C#",
       "ASP.NET WebForms",
@@ -184,10 +184,10 @@ export const projects: Project[] = [
     slug: "qms-approval-system",
     projectKind: "업무 프로젝트",
     verificationScope: "실제 운영 시스템",
-    title: "HWASHIN QMS 검사·승인 업무 시스템",
+    title: "QMS 검사·승인 업무 시스템",
     period: "2025.08.14 — 2026.04.02",
     role: "검사·승인 화면 개발·유지보수 참여 · 기존 API·DB 프로시저 연동",
-    context: "UPORTAL QMS / 실제 운영 시스템",
+    context: "QMS / 실제 운영 시스템",
     stack: [
       "Next.js",
       "React",
@@ -291,7 +291,7 @@ export const projects: Project[] = [
     title: "Excel 데이터 변환 자동화 프로그램",
     period: "2026",
     role: "수동 매크로 삽입·코드 변환 수행 · 요구사항 전달 · AI 활용 도구 제작",
-    context: "HIAIR KOREA MES / WinForms 업무 보조",
+    context: "MES / WinForms 업무 보조",
     stack: ["Python", "PySide6", "openpyxl", "JSON", "VBA", "Excel COM"],
     summary:
       "파일마다 VBA 매크로를 삽입해 수작업으로 처리하던 Excel 내부 코드 변환 업무를 줄이기 위해, 요구사항과 샘플을 전달해 AI로 구현한 로컬 GUI 변환 프로그램입니다.",
@@ -416,7 +416,7 @@ export const projects: Project[] = [
     title: "생산·품질·납기 모니터링 대시보드",
     period: "2026.03 — 현재",
     role: "현장 요구사항 반영 · AI 활용 화면 구현 · 조회 연계 참여",
-    context: "HIAIR KOREA 생산·품질 웹 시스템",
+    context: "생산·품질 웹 시스템",
     stack: [
       "React",
       "TypeScript",
@@ -471,7 +471,7 @@ export const projects: Project[] = [
     title: "고해상도 이미지 Excel Export 개선 적용",
     period: "2026.02 — 현재",
     role: "기존 화면의 Excel 출력 개선 적용 참여 · 출력 결과 확인",
-    context: "HIAIR KOREA MES / WinForms 업무",
+    context: "MES / WinForms 업무",
     stack: ["C#", ".NET", "WinForms", "Excel Export", "Stream"],
     summary:
       "고해상도 이미지가 다수 포함된 Grid Excel Export에서 발생하던 메모리 부족 및 이미지 배치 틀어짐 문제에 대해, 사전 리사이징·Stream 처리·슬롯 배치 개선이 적용된 사례입니다.",
@@ -520,10 +520,10 @@ export const projects: Project[] = [
     metrics: [],
   },
   {
-    slug: "lg-voc-dashboard",
+    slug: "consumer-review-dashboard",
     projectKind: "산학 프로젝트",
     verificationScope: "산학 · 사내 서버 이관",
-    title: "LG전자 소비자 VoC 라벨링·시각화 대시보드",
+    title: "소비자 VoC 라벨링·시각화 대시보드",
     period: "2023.02 — 2024.04",
     role: "리뷰 데이터 라벨링 · 시각화 화면 및 사내 이관 참여",
     context: "대학 산학 프로젝트 (취업 전 · 직장 경력 연수 미포함)",
@@ -553,7 +553,7 @@ export const projects: Project[] = [
       "전체 약 20만 건 규모의 리뷰 데이터 중 담당 분량인 약 3~4만 건을 기준에 맞춰 직접 라벨링했습니다.",
       "분류 결과를 한눈에 비교할 수 있도록 워드클라우드·도넛·바 차트 시각화를 구성했습니다.",
       "탭 전환 시 기존 SVG 요소와 이벤트를 정리한 뒤 차트를 다시 그리도록 렌더링 흐름을 수정했습니다.",
-      "구축된 DB 데이터와 Django 애플리케이션을 LG 사내 서버 환경으로 이관하고 담당자 대상 시연에 참여했습니다.",
+      "구축된 DB 데이터와 Django 애플리케이션을 협력사 서버 환경으로 이관하고 담당자 대상 시연에 참여했습니다.",
     ],
     system: [
       { label: "데이터 분류", detail: "약 3~4만 건 소비자 리뷰 직접 라벨링" },
@@ -1024,7 +1024,7 @@ export const roleTracks: RoleTrack[] = [
       "excel-data-converter",
       "production-quality-dashboard",
       "excel-export-optimization",
-      "lg-voc-dashboard",
+      "consumer-review-dashboard",
     ],
   },
   {

@@ -4,8 +4,7 @@ export const profile = {
   nameKo: "김진우",
   nameEn: "Jinwoo Kim",
   role: "업무 시스템 개발자 · C#·React·AI 업무 자동화",
-  headline:
-    "C#·React 업무 시스템을 개발하며 반복 업무를 AI로 자동화합니다.",
+  headline: "김진우",
   email: "jwkim6166@gmail.com",
   github: "https://github.com/K-im-jinwoo",
   intro:

@@ -14,41 +14,38 @@ import {
 } from "@/lib/overworld-config";
 
 describe("home page", () => {
-  it("shows identity, the static studio entry, and every project link", () => {
+  it("leads from the introduction through experience to all projects", () => {
     render(<HomePage />);
-
-    expect(
-      screen.getByRole("heading", {
-        level: 1,
-        name: profile.headline,
-      }),
-    ).toBeInTheDocument();
-    expect(screen.getByTestId("studio-entry-card")).toHaveAttribute("href", "/studio");
+    expect(screen.getByRole("heading", {level:1, name:profile.headline})).toBeVisible();
+    expect(screen.getByRole("link", {name:"프로젝트 보기"})).toHaveAttribute("href","#work");
+    expect(screen.getAllByRole("heading", {level:2}).map(el=>el.textContent)).toEqual(["경력","프로젝트"]);
+    expect(screen.queryByTestId("studio-entry-card")).not.toBeInTheDocument();
     expect(screen.queryByTestId("studio-stage")).not.toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: /프로젝트 보기/ })).toHaveLength(
-      projects.length,
-    );
+    expect(screen.queryByRole("link",{name:/작업실/})).not.toBeInTheDocument();
+    const links=screen.getAllByRole("link",{name:/자세히 보기/});
+    const paths=links.map(link=>link.getAttribute("href"));
+    expect(paths.slice(0,3)).toEqual(["/projects/qms-approval-system","/projects/production-quality-dashboard","/projects/porta-mobile-remote"]);
+    expect([...paths].sort()).toEqual(projects.map(p=>"/projects/"+p.slug).sort());
+    for(const link of links){
+      expect(link).toHaveTextContent(/^자세히 보기$/);
+      expect(link.querySelector("img,p,h3")).toBeNull();
+    }
   });
 
-  it("shows the fast-track positioning and navigation CTAs", () => {
+  it("selects projects without following detail links and wraps at the ends",()=>{
     render(<HomePage />);
-
-    expect(
-      screen.getByText(profile.role),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: "대표 사례 보기" }),
-    ).toHaveAttribute("href", "/#work");
-    expect(screen.getByRole("link", { name: "작업실 들어가기" })).toHaveAttribute(
-      "href",
-      "/studio",
-    );
-
-    const hero = screen.getByTestId("home-hero");
-    expect(hero).not.toHaveTextContent(profile.intro);
-    expect(
-      screen.getByRole("heading", { name: "프로젝트", level: 2 }),
-    ).toBeInTheDocument();
+    const thumbnails=within(screen.getByRole("navigation",{name:"프로젝트 선택"}));
+    const choices=thumbnails.getAllByRole("button");
+    expect(choices).toHaveLength(10);
+    expect(choices[0]).toHaveAttribute("aria-current","true");
+    fireEvent.click(screen.getByRole("button",{name:"이전 프로젝트"}));
+    expect(choices[9]).toHaveAttribute("aria-current","true");
+    fireEvent.click(screen.getByRole("button",{name:"다음 프로젝트"}));
+    expect(choices[0]).toHaveAttribute("aria-current","true");
+    fireEvent.click(thumbnails.getByRole("button",{name:"Porta"}));
+    expect(choices[2]).toHaveAttribute("aria-current","true");
+    expect(screen.getByText("Porta",{selector:"h3"}).closest("article")).toHaveTextContent("개인 프로젝트");
+    expect(screen.getByText("소비자 리뷰 분석").closest("article")).toHaveTextContent("산학 프로젝트");
   });
 
   it("toggles the studio bridge rail while keeping the character in place", () => {
@@ -110,61 +107,5 @@ describe("home page", () => {
     expect(isWalkable(boxObj.approach.x, boxObj.approach.y)).toBe(true);
     // Stream water above the bridge must remain blocked
     expect(isWalkable(58, 38)).toBe(false);
-  });
-
-  it("lists the academic workflow project first", () => {
-    render(<HomePage />);
-    const projectLinks = screen.getAllByRole("link", {
-      name: /프로젝트 보기/,
-    });
-
-    expect(projectLinks[0]).toHaveAttribute(
-      "href",
-      "/projects/academic-transfer-workflow",
-    );
-  });
-
-  it("identifies personal and academic projects separately from company work", () => {
-    render(<HomePage />);
-
-    expect(
-      screen.getByRole("link", { name: /LLM 기반 개인 지식 관리/ }),
-    ).toHaveTextContent("개인 프로젝트");
-    expect(
-      screen.getByRole("link", { name: /울산대학교 학사·입학 업무 시스템/ }),
-    ).toHaveTextContent("업무 프로젝트");
-    expect(
-      screen.getByRole("link", { name: /LG전자 소비자 VoC/ }),
-    ).toHaveTextContent("산학 프로젝트");
-  });
-
-  it("reorders and filters projects by target role track", () => {
-    render(<HomePage />);
-
-    fireEvent.click(screen.getByRole("button", { name: "AX·AI 업무 자동화" }));
-    expect(screen.getByRole("status")).toHaveTextContent(
-      /AX·AI 업무 자동화.*사례/,
-    );
-    const axLinks = screen.getAllByRole("link", { name: /프로젝트 보기/ });
-    expect(axLinks[0]).toHaveAttribute("href", "/projects/excel-data-converter");
-    expect(axLinks[1]).toHaveAttribute(
-      "href",
-      "/projects/wiki-knowledge-system",
-    );
-
-    fireEvent.click(
-      screen.getByRole("button", { name: "에이전트 도구·AI 개발 지원" }),
-    );
-    const agentLinks = screen.getAllByRole("link", { name: /프로젝트 보기/ });
-    expect(agentLinks[0]).toHaveAttribute("href", "/projects/toki-status-tray");
-    expect(agentLinks[1]).toHaveAttribute(
-      "href",
-      "/projects/porta-mobile-remote",
-    );
-
-    fireEvent.click(screen.getByRole("button", { name: "전체 보기" }));
-    expect(screen.getAllByRole("link", { name: /프로젝트 보기/ })).toHaveLength(
-      projects.length,
-    );
   });
 });

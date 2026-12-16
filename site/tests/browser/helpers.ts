@@ -1,5 +1,11 @@
 import { expect, type Page } from "@playwright/test";
 
+export async function skipIntro(page: Page) {
+  await expect(page.locator("canvas[data-live]")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".opening")).toHaveCount(0);
+}
+
 export async function ready(page: Page) {
   await expect(page.locator("main")).toBeVisible();
   await page.evaluate(async () => {

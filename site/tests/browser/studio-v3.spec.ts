@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { BRIDGE_RAIL_DEMO_POS } from "../../lib/overworld-config";
-import { assertLayout, ready } from "./helpers";
+import { assertLayout, ready, skipIntro } from "./helpers";
 
 const dashes = /[—–]/;
 
@@ -25,18 +25,17 @@ for (const viewport of [{ width: 1512, height: 839 }, { width: 1440, height: 900
     await page.setViewportSize(viewport);
     await page.goto("/");
     await ready(page);
+    await skipIntro(page);
     const hero = page.getByTestId("home-hero");
     const work = page.locator("#work");
-    const firstCard = work.locator('a[href^="/projects/"]').first();
     expect(await page.evaluate(() => scrollY)).toBe(0);
-    expect((await bounds(hero)).bottom).toBeLessThanOrEqual(500);
-    expect((await bounds(work.getByRole("heading", { name: "프로젝트", exact: true }))).bottom).toBeLessThanOrEqual(viewport.height);
-    expect((await bounds(work.getByRole("button", { name: "전체 보기" }))).bottom).toBeLessThanOrEqual(viewport.height);
-    expect((await bounds(firstCard)).y).toBeLessThan(viewport.height);
-    expect((await bounds(firstCard.getByRole("heading"))).bottom).toBeLessThanOrEqual(viewport.height);
+    await expect(hero).toBeInViewport();
+    await expect(page.locator('a[href="/studio"]')).toHaveCount(0);
+    await hero.getByRole("link", {name:"프로젝트 보기"}).click();
+    await expect(work.getByRole("heading", { name: "프로젝트", exact: true })).toBeInViewport();
+    await expect(work.locator('article').first()).toBeInViewport({ratio:0.99});
     await expect(hero).not.toContainText(dashes);
-
-    await page.getByTestId("studio-entry-card").click();
+    await page.goto("/studio");
     await expect(page).toHaveURL(/\/studio$/);
     await ready(page);
     await expect(page.locator("header")).toHaveCount(0);
@@ -156,7 +155,7 @@ for (const reducedMotion of ["reduce", "no-preference"] as const) {
   test.describe(`modal input with motion ${reducedMotion}`, () => {
     test.use({ reducedMotion });
 
-    test("traps Tab in both directions and restores keyboard and dock triggers", async ({ page }) => {
+    test(`traps Tab and restores focus with motion ${reducedMotion}`, async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto("/studio");
       const stage = page.getByTestId("studio-stage");
@@ -204,8 +203,9 @@ for (const viewport of [{ width: 360, height: 800 }, { width: 390, height: 844 }
     await page.setViewportSize(viewport);
     await page.goto("/");
     await ready(page);
+    await skipIntro(page);
     const nav = page.getByRole("navigation", { name: "주요 메뉴" });
-    const headerLinks = ["김진우", "프로젝트", "소개", "연락처", "작업실"];
+    const headerLinks = ["김진우", "경력", "프로젝트", "연락처"];
     await expect(nav.getByRole("link")).toHaveText(headerLinks);
     const positions = await Promise.all(headerLinks.map((name) => bounds(nav.getByRole("link", { name, exact: true }))));
     expect(new Set(positions.map(({ y }) => y)).size).toBe(1);
