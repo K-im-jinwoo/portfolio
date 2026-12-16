@@ -4,7 +4,6 @@ import {
   ChartNoAxesCombined,
   ClipboardCheck,
   Files,
-  FileSpreadsheet,
   GraduationCap,
   ImageDown,
   MonitorDot,
@@ -19,7 +18,6 @@ import type { Project } from '@/content/projects';
 const projectIcons: Record<string, LucideIcon> = {
   'academic-transfer-workflow': GraduationCap,
   'qms-approval-system': ClipboardCheck,
-  'excel-data-converter': FileSpreadsheet,
   'wiki-knowledge-system': BookOpen,
   'production-quality-dashboard': PanelsTopLeft,
   'excel-export-optimization': ImageDown,

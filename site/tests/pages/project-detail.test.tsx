@@ -8,6 +8,7 @@ import { getProjectBySlug, projects } from "@/content/projects";
 
 describe("project detail routes", () => {
   it("generates one route for every project", () => {
+    expect(generateStaticParams()).toHaveLength(9);
     expect(generateStaticParams()).toEqual(
       projects.map(({ slug }) => ({ slug })),
     );
@@ -39,9 +40,12 @@ describe("project detail routes", () => {
     expect(
       screen.getByRole("heading", { name: getProjectBySlug("wiki-knowledge-system")!.architecture!.title }),
     ).toBeInTheDocument();
-    expect(screen.getByText("WIKI Capture Skill")).toBeInTheDocument();
+    expect(screen.getByText(/Telegram·Slack에서/)).toBeInTheDocument();
     expect(screen.getByText("Hermes 대표 에이전트")).toBeInTheDocument();
-    expect(screen.getByText("사용자 승인 확인")).toBeInTheDocument();
+    const flow = screen.getByTestId("system-architecture");
+    expect(flow).toHaveTextContent("추가 승인 없이 Inbox에 1회 저장");
+    expect(flow).toHaveTextContent("apply_wiki_change");
+    expect(flow).toHaveTextContent("Git push 실패 시 변경 사항 롤백");
     expect(screen.getByText("조회 역할")).toBeInTheDocument();
     expect(screen.queryByText("n8n 라우팅")).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "확인 기록" })).toBeInTheDocument();
@@ -64,21 +68,27 @@ describe("project detail routes", () => {
     expect(screen.getByRole("heading", { name: "확인 기록" }).id).toBe("verification");
   });
 
-  it("renders a configurable workflow for the Excel converter case study", async () => {
-    render(
-      await ProjectPage({
-        params: Promise.resolve({ slug: "excel-data-converter" }),
-      }),
-    );
+  it("returns not-found for the retired converter", async () => {
+    await expect(
+      ProjectPage({ params: Promise.resolve({ slug: "excel-data-converter" }) }),
+    ).rejects.toThrow("NEXT_NOT_FOUND");
+  });
 
-    expect(
-      screen.getByRole("heading", { name: getProjectBySlug("excel-data-converter")!.architecture!.title }),
-    ).toBeInTheDocument();
-    expect(screen.getByTestId("system-architecture")).toBeInTheDocument();
-    expect(screen.getByTestId("project-sample-example")).toBeInTheDocument();
-    expect(screen.getByText("대상 Excel 파일")).toBeInTheDocument();
-    expect(screen.getByText("단일·복합 조건")).toBeInTheDocument();
-    expect(screen.getAllByText(/JSON/).length).toBeGreaterThan(0);
+  it("keeps review participation estimates in the limits section", async () => {
+    render(await ProjectPage({ params: Promise.resolve({ slug: "consumer-review-dashboard" }) }));
+    expect(screen.getByRole("heading", { name: "개선 전후" })).toBeInTheDocument();
+    expect(screen.getByText(/clearWordCloud/)).toHaveTextContent("svg.remove()");
+    expect(screen.getByText(/106개/)).toHaveTextContent("커밋");
+    expect(screen.getByText(/3~4만/)).toHaveTextContent("저장소 밖");
+    expect(screen.getByTestId("project-first-screen-summary")).not.toHaveTextContent("3~4만");
+  });
+
+  it("renders the read-only market flow and distinguishes initial and current channels", async () => {
+    render(await ProjectPage({ params: Promise.resolve({ slug: "market-research-agent" }) }));
+    expect(screen.getByTestId("verification-scope-badge")).toHaveTextContent("조회 전용");
+    expect(screen.getByText(/65초/)).toHaveTextContent("최대 6턴");
+    expect(screen.getByText(/Slack 전환/)).toHaveTextContent("초기 Telegram 연동");
+    expect(screen.getByText(/총 24개/)).toHaveTextContent("Toss");
   });
 
   it("renders public links, architecture flow, and visual gallery for Toki and Porta", async () => {
@@ -90,7 +100,8 @@ describe("project detail routes", () => {
 
     expect(screen.getByTestId("project-visual-gallery")).toBeInTheDocument();
     expect(screen.getByTestId("system-architecture")).toBeInTheDocument();
-    expect(screen.getByText("동적 쿼터 풀 정리")).toBeInTheDocument();
+    expect(screen.getByText("사용 한도 그룹별 판정")).toBeInTheDocument();
+    expect(screen.getByText(/Rust 테스트 34개/)).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: /GitHub 저장소/ }),
     ).toHaveAttribute("href", "https://github.com/K-im-jinwoo/toki");
@@ -110,7 +121,9 @@ describe("project detail routes", () => {
 
     expect(screen.getByTestId("project-visual-gallery")).toBeInTheDocument();
     expect(screen.getByTestId("system-architecture")).toBeInTheDocument();
-    expect(screen.getByText("읽기 전용 조회 (2계층 폴백)")).toBeInTheDocument();
+    expect(screen.getByText("대화와 출력 조회")).toBeInTheDocument();
+    expect(screen.getByText(/pane_not_idle/)).toHaveTextContent("visible");
+    expect(screen.getByText(/Python 테스트 90개/)).toHaveTextContent("JavaScript 테스트 10개");
     expect(screen.getAllByRole("img")).toHaveLength(4);
     expect(screen.getByRole("link", { name: /에이전트.*원본 이미지/ })).toHaveAttribute(
       "href", "/evidence/porta-agents.png",

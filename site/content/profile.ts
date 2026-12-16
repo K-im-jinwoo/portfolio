@@ -8,7 +8,7 @@ export const profile = {
   email: "jwkim6166@gmail.com",
   github: "https://github.com/K-im-jinwoo",
   intro:
-    "2024년 7월부터 (주)하이텍정보시스템에서 C#·.NET 기반 학사·MES와 React·TypeScript 기반 QMS·모니터링 화면 개발·유지보수에 참여하고 있습니다. 기존 MSSQL 프로시저와 사내 API를 연동해 권한·승인 상태별 업무 흐름을 실제 운영 환경에 반영해 왔으며, 반복하던 Excel 코드 변환과 개인 지식 관리(LLM WIKI)로 AI 업무 자동화 영역을 넓히고 있습니다. 자동화 도구와 개인 프로젝트에서는 요구사항·샘플 전달과 실행 결과 확인을 맡고, 코드와 테스트 구현은 AI 코딩 도구에 위임해 역할을 구분합니다.",
+    "2024년 7월부터 (주)하이텍정보시스템에서 C#·.NET 기반 학사·MES와 React·TypeScript 기반 QMS·모니터링 화면 개발·유지보수에 참여하고 있습니다. 기존 MSSQL 프로시저와 사내 API를 연동해 권한·승인 상태별 업무 흐름을 실제 운영 환경에 반영해 왔으며, 모바일 원격 개발(Porta)과 개인 지식 관리(LLM WIKI)로 AI 업무 자동화 영역을 넓히고 있습니다. 자동화 도구와 개인 프로젝트에서는 요구사항·샘플 전달과 실행 결과 확인을 맡고, 코드와 테스트 구현은 AI 코딩 도구에 위임해 역할을 구분합니다.",
   experience: [
     {
       period: "2024.07 — 현재",
@@ -71,15 +71,15 @@ export const capabilities = [
     href: "/projects/qms-approval-system",
   },
   {
-    title: "수작업 코드 변환의 AI 도구화",
+    title: "Porta 모바일 원격 개발",
     description:
-      "반복하던 Excel 매크로 삽입·코드 변환 수작업을 바탕으로 요구사항·샘플을 전달해 PySide6 변환 도구를 제작했습니다.",
-    href: "/projects/excel-data-converter",
+      "PC에서 진행 중인 AI 작업의 변경 내용을 휴대폰으로 확인하고 승인하거나 다음 요청을 보냅니다.",
+    href: "/projects/porta-mobile-remote",
   },
   {
-    title: "LLM 기반 문서 검색·승인 흐름 구축",
+    title: "LLM WIKI 문서 검색과 메모 저장",
     description:
-      "Telegram에서 Markdown WIKI를 검색해 출처가 포함된 답변을 받고, 미리보기·승인 후 Inbox에 기록하는 흐름을 실사용 중입니다.",
+      "Telegram과 Slack에서 이전 기록의 출처를 확인하고, 저장을 요청한 일반 메모는 Inbox에 바로 남깁니다.",
     href: "/projects/wiki-knowledge-system",
   },
 ] satisfies CapabilityLink[];

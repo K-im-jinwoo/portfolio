@@ -79,7 +79,7 @@ test("selects a project and opens only from its detail link", async ({ page }) =
     await expect(thumb).toHaveAttribute("aria-current","true");
   } else {
     await expect(page.locator(".work-thumbs")).toBeHidden();
-    await expect(page.locator(".work-slide:visible")).toHaveCount(10);
+    await expect(page.locator(".work-slide:visible")).toHaveCount(projects.length);
   }
   await slides.nth(2).locator("figure").click({position:{x:80,y:60}});
   await slides.nth(2).locator(".work-change").click();

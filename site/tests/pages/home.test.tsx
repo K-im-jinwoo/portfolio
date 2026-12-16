@@ -24,6 +24,8 @@ describe("home page", () => {
     expect(screen.queryByRole("link",{name:/작업실/})).not.toBeInTheDocument();
     const links=screen.getAllByRole("link",{name:/자세히 보기/});
     const paths=links.map(link=>link.getAttribute("href"));
+    expect(paths).toHaveLength(9);
+    expect(paths).not.toContain("/projects/excel-data-converter");
     expect(paths.slice(0,3)).toEqual(["/projects/qms-approval-system","/projects/production-quality-dashboard","/projects/porta-mobile-remote"]);
     expect([...paths].sort()).toEqual(projects.map(p=>"/projects/"+p.slug).sort());
     for(const link of links){
@@ -36,16 +38,32 @@ describe("home page", () => {
     render(<HomePage />);
     const thumbnails=within(screen.getByRole("navigation",{name:"프로젝트 선택"}));
     const choices=thumbnails.getAllByRole("button");
-    expect(choices).toHaveLength(10);
+    expect(choices).toHaveLength(9);
     expect(choices[0]).toHaveAttribute("aria-current","true");
     fireEvent.click(screen.getByRole("button",{name:"이전 프로젝트"}));
-    expect(choices[9]).toHaveAttribute("aria-current","true");
+    expect(choices[choices.length - 1]).toHaveAttribute("aria-current","true");
     fireEvent.click(screen.getByRole("button",{name:"다음 프로젝트"}));
     expect(choices[0]).toHaveAttribute("aria-current","true");
     fireEvent.click(thumbnails.getByRole("button",{name:"Porta"}));
     expect(choices[2]).toHaveAttribute("aria-current","true");
     expect(screen.getByText("Porta",{selector:"h3"}).closest("article")).toHaveTextContent("개인 프로젝트");
     expect(screen.getByText("소비자 리뷰 분석").closest("article")).toHaveTextContent("산학 프로젝트");
+  });
+
+  it("shows what changed in each personal and university project card", () => {
+    render(<HomePage />);
+    const cards = [
+      ["Porta", "휴대폰으로 변경 내용을 읽고 승인"],
+      ["Toki · AI 도구 모니터", "도구별 남은 사용량"],
+      ["개인 WIKI", "답과 원문 위치"],
+      ["소비자 리뷰 분석", "긍정과 부정 의견"],
+      ["시장 리서치 에이전트", "조회 시각"],
+    ];
+    for (const [title, change] of cards) {
+      const card = screen.getByText(title, { selector: "h3" }).closest("article");
+      expect(card).toHaveTextContent(change);
+      expect(card).not.toHaveTextContent(/AI 구현|AI 코딩 도구가|측정하지|3~4만/);
+    }
   });
 
   it("toggles the studio bridge rail while keeping the character in place", () => {
