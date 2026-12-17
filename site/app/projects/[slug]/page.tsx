@@ -45,6 +45,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   if (!project) notFound();
 
   const currentIndex = projects.findIndex(({ slug }) => slug === project.slug);
+  const prevProject = projects[(currentIndex - 1 + projects.length) % projects.length];
   const nextProject = projects[(currentIndex + 1) % projects.length];
   const sections: Array<{
     id: string;
@@ -119,36 +120,47 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   return (
     <main>
       <article className="site-container py-9 sm:py-14">
-        <a href="/#work" className="nav-link -ml-2 text-[var(--secondary-ink)]">
-          <ArrowLeft size={16} aria-hidden="true" /> 모든 프로젝트
-        </a>
-        <div className="mt-5">
-          <ProjectStatus
-            projectKind={project.projectKind}
-            verificationScope={project.verificationScope}
-          />
-        </div>
-        <h1 className="page-title mt-4 max-w-5xl">{project.title}</h1>
-        <p className="mt-4 max-w-3xl text-base leading-8 text-[var(--secondary-ink)] sm:text-lg">
-          {project.summary}
-        </p>
+        <nav
+          aria-label="경로"
+          className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[var(--secondary-ink)]"
+        >
+          <a href="/#work" className="nav-link -ml-2 shrink-0">
+            <ArrowLeft size={16} aria-hidden="true" /> 모든 프로젝트
+          </a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page" className="min-w-0 break-words">{project.title}</span>
+        </nav>
 
-        {project.links && project.links.length > 0 && (
-          <div className="mt-4 flex flex-wrap gap-2.5">
-            {project.links.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                target={link.external ? '_blank' : undefined}
-                rel={link.external ? 'noreferrer' : undefined}
-                className="action-link"
-              >
-                {link.label}
-                {link.external && <ArrowUpRight size={16} aria-hidden="true" />}
-              </a>
-            ))}
+        <header className="mt-5 grid gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.85fr)] lg:items-start">
+          <div className="min-w-0">
+            <ProjectStatus
+              projectKind={project.projectKind}
+              verificationScope={project.verificationScope}
+            />
+            <h1 className="page-title mt-4 text-balance">{project.title}</h1>
+            <p className="mt-4 max-w-3xl text-base leading-8 text-[var(--secondary-ink)] sm:text-lg">
+              {project.summary}
+            </p>
+
+            {project.links && project.links.length > 0 && (
+              <div className="mt-4 flex flex-wrap gap-2.5">
+                {project.links.map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    target={link.external ? '_blank' : undefined}
+                    rel={link.external ? 'noreferrer' : undefined}
+                    className="action-link"
+                  >
+                    {link.label}
+                    {link.external && <ArrowUpRight size={16} aria-hidden="true" />}
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
-        )}
+          <ProjectMeta project={project} />
+        </header>
 
         <nav
           aria-label="프로젝트 목차"
@@ -190,10 +202,6 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           <ProjectSnapshotView snapshot={project.snapshot} />
         </section>
 
-        <div className="mt-6">
-          <ProjectMeta project={project} />
-        </div>
-
         {project.visuals && project.visuals.length > 0 && (
           <ProjectVisualGallery visuals={project.visuals} />
         )}
@@ -218,13 +226,29 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
         <nav
           aria-label="프로젝트 이동"
-          className="border-t border-[var(--line)] pt-7"
+          className="grid gap-4 border-t border-[var(--line)] pt-7 sm:grid-cols-2"
         >
+          <a
+            href={`/projects/${prevProject.slug}`}
+            className="project-card mobile-scroll-safe grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 p-5 sm:p-6"
+          >
+            <span className="project-arrow" aria-hidden="true">
+              <ArrowLeft size={17} />
+            </span>
+            <div>
+              <span className="text-sm font-semibold text-[var(--secondary-ink)]">
+                이전 프로젝트
+              </span>
+              <strong className="mt-1 block text-lg tracking-tight sm:text-xl">
+                {prevProject.title}
+              </strong>
+            </div>
+          </a>
           <a
             href={`/projects/${nextProject.slug}`}
             className="project-card mobile-scroll-safe grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 p-5 sm:p-6"
           >
-            <div>
+            <div className="text-right">
               <span className="text-sm font-semibold text-[var(--secondary-ink)]">
                 다음 프로젝트
               </span>

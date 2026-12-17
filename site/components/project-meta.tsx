@@ -9,16 +9,16 @@ export function ProjectMeta({ project }: { project: Project }) {
   ];
 
   return (
-    <dl className="mobile-stack grid gap-x-5 border-y border-[var(--line)] sm:grid-cols-2 lg:grid-cols-4">
+    <dl className="panel mobile-stack grid px-5 py-1 sm:px-6">
       {items.map(([label, value]) => (
         <div
           key={label}
-          className="min-w-0 border-b border-[var(--line)] py-3.5 last:border-b-0 sm:[&:nth-child(3)]:border-b-0 lg:border-b-0"
+          className="grid grid-cols-[3rem_minmax(0,1fr)] gap-3 border-b border-[var(--line)] py-3.5 text-sm leading-6 last:border-b-0"
         >
-          <dt className="text-xs font-semibold text-[var(--secondary-ink)]">
+          <dt className="font-semibold text-[var(--secondary-ink)]">
             {label}
           </dt>
-          <dd className="mt-1 text-sm leading-6 text-[var(--ink)]">{value}</dd>
+          <dd className="text-[var(--ink)]">{value}</dd>
         </div>
       ))}
     </dl>

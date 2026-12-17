@@ -35,7 +35,7 @@ export function Intro() {
       root.querySelector('canvas')?.removeAttribute('data-live');
       setOpening(false);
     };
-    if (!window.WebGL2RenderingContext) {
+    if (!window.WebGL2RenderingContext || typeof IntersectionObserver !== 'function') {
       fallback();
       return;
     }
@@ -162,12 +162,12 @@ export function Intro() {
       <div className="hero-copy" inert={opening}>
         <h1>{profile.headline}</h1>
         <p className="hero-goal">
-          AI로 조직이 일하는 <strong>방식을 개선</strong>하는 개발자를
-          지향합니다.
+          처리 단계에 따라 <strong>수정과 승인을 제어</strong>하는 업무 화면을
+          개발했습니다.
         </p>
         <p className="hero-work">
-          학사와 생산·품질 관리 시스템을 개발합니다. 매번 손으로 하던 Excel 코드
-          변환과 기록 정리에 AI를 활용합니다.
+          운영 중인 학사·품질 시스템의 화면을 개발했고, 개인 AI 도구에서는 작업
+          절차와 기준을 정해 AI 구현 결과를 직접 확인했습니다.
         </p>
         <a
           href="#work"
@@ -177,6 +177,9 @@ export function Intro() {
           프로젝트 보기 <ArrowDown size={18} aria-hidden="true" />
         </a>
       </div>
+      {!opening && (
+        <a href="#career" className="scroll-cue" aria-label="경력으로 스크롤" />
+      )}
     </section>
   );
 }

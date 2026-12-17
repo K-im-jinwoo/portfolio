@@ -53,7 +53,7 @@ test("project links, cycle, evidence disclosure and keyboard navigation", async 
   for (const [index, project] of projects.entries()) {
     await page.goto(`/projects/${project.slug}`);
     const next = projects[(index + 1) % projects.length];
-    await expect(page.getByRole("navigation", { name: "프로젝트 이동" }).getByRole("link")).toHaveAttribute("href", `/projects/${next.slug}`);
+    await expect(page.getByRole("navigation", { name: "프로젝트 이동" }).getByRole("link", { name: /다음 프로젝트/ })).toHaveAttribute("href", `/projects/${next.slug}`);
     if (project.evidence) {
       const summary = page.locator("summary");
       await summary.focus();
@@ -64,27 +64,19 @@ test("project links, cycle, evidence disclosure and keyboard navigation", async 
   }
 });
 
-test("selects a project and opens only from its detail link", async ({ page }) => {
+test("filters the grid by keyboard and opens a project from its image", async ({ page }) => {
   await page.goto("/#work");
   await ready(page);
-  const slides = page.locator(".work-slide");
-  const desktop = page.viewportSize()!.width >= 960;
-  await expect(slides.locator("a")).toHaveCount(projects.length);
-  await expect(slides.first()).toBeInViewport({ ratio: 0.99 });
   await expect(page.locator("#work-title")).toBeInViewport();
-  if (desktop) {
-    const thumb = page.getByRole("button", {name:"Porta",exact:true});
-    await thumb.focus();
-    await page.keyboard.press("Enter");
-    await expect(thumb).toHaveAttribute("aria-current","true");
-  } else {
-    await expect(page.locator(".work-thumbs")).toBeHidden();
-    await expect(page.locator(".work-slide:visible")).toHaveCount(projects.length);
-  }
-  await slides.nth(2).locator("figure").click({position:{x:80,y:60}});
-  await slides.nth(2).locator(".work-change").click();
-  await expect(page).toHaveURL(/#work$/);
-  await page.locator('main a[href="/projects/porta-mobile-remote"]').click();
+  const cards = page.locator(".work-card");
+  await expect(cards).toHaveCount(8);
+  const personal = page.getByRole("button", { name: /^AI·개인/ });
+  await personal.focus();
+  await page.keyboard.press("Enter");
+  await expect(personal).toHaveAttribute("aria-pressed", "true");
+  await expect(cards).toHaveCount(4);
+  await page.locator('a.work-card[href="/projects/porta-mobile-remote"] figure').click();
+  await expect(page).toHaveURL(/projects\/porta-mobile-remote$/);
   const contents = page.getByRole("navigation", { name: "프로젝트 목차" });
   await contents.getByRole("link", { name: "확인 기록" }).click();
   await expect(page).toHaveURL(/#verification$/);
@@ -97,19 +89,11 @@ test("back restores the selected project and its scroll position", async ({ page
   await ready(page);
   await expect(page.locator(".opening")).toHaveCount(0);
   await expect(page.locator("#work-title")).toBeInViewport();
-  const card = page.locator(".work-slide").nth(2);
-  if (page.viewportSize()!.width >= 960) {
-    // The title appears before the initial #work scroll reaches the thumbnails.
-    await expect(page.locator("#work")).toBeInViewport({ ratio: 0.999 });
-    await page.getByRole("button", { name: "Porta", exact: true }).click();
-    await expect(card).toHaveAttribute("data-active", "true");
-    await card.evaluate(async (el) => {
-      await Promise.all(el.getAnimations({ subtree: true }).map((animation) => animation.finished));
-    });
-  } else {
-    await card.evaluate((el) => el.scrollIntoView({ behavior: "instant", block: "center" }));
-  }
-  await expect(card).toBeInViewport({ ratio: 0.99 });
+  const personal = page.getByRole("button", { name: /^AI·개인/ });
+  await personal.click();
+  const card = page.locator('a.work-card[href="/projects/wiki-knowledge-system"]');
+  await card.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "center" }));
+  await expect(card.locator("..")).toHaveCSS("opacity", "1");
   // Record the position when the link is actually activated, after any native scrolling.
   await card.evaluate((el) => {
     el.addEventListener("click", () => sessionStorage.setItem("test:scrollY", String(scrollY)), {
@@ -117,14 +101,15 @@ test("back restores the selected project and its scroll position", async ({ page
       capture: true,
     });
   });
-  await card.getByRole("link").click();
-  await expect(page).toHaveURL(/projects\/porta-mobile-remote$/);
+  await card.locator(".work-change").click();
+  await expect(page).toHaveURL(/projects\/wiki-knowledge-system$/);
   const y = await page.evaluate(() => sessionStorage.getItem("test:scrollY"));
   expect(y).not.toBeNull();
   await page.goBack();
   await ready(page);
-  await expect(card).toHaveAttribute("data-active", "true");
-  await expect(card).toBeInViewport({ ratio: 0.99 });
+  await expect(personal).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".work-card")).toHaveCount(4);
+  await expect(card).toBeInViewport();
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(Number(y));
 });
 
@@ -149,7 +134,7 @@ test("the intro can be skipped and the work button lands on the first case", asy
   await page.getByRole("link",{name:"프로젝트 보기",exact:true}).click();
   await expect(page).toHaveURL(/#work$/);
   await expect(page.locator("#work-title")).toBeInViewport();
-  await expect(page.locator(".work-slide").first()).toBeInViewport({ratio:.99});
+  await expect(page.locator(".work-card").first()).toBeInViewport();
   await expect(page.locator("a[href='/studio']")).toHaveCount(0);
 });
 
@@ -205,19 +190,20 @@ test("scrolling up at the profile rewinds the intro and scrolling down replays i
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
 });
 
-test("vertical wheel advances on desktop and scrolls the mobile list", async ({page})=>{
+test("vertical wheel scrolls through filtered cards", async ({ page }) => {
   await page.goto("/#work");
   await ready(page);
   await expect.poll(() => page.locator("#work").evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(1);
-  const top=await page.evaluate(()=>scrollY);
-  await page.mouse.wheel(0,120);
-  if(page.viewportSize()!.width>=960){
-    await expect(page.locator(".work-slide[data-active=true] h3")).toHaveText("생산·품질 대시보드");
-    expect(await page.evaluate(()=>scrollY)).toBe(top);
-    await page.getByRole("link",{name:"프로젝트 건너뛰기"}).click();
-    await expect(page.locator("#contact")).toBeInViewport();
-  }else{
-    await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(top);
-    await expect(page.locator(".work-slide").first()).toHaveAttribute("data-active","true");
-  }
+  const work = page.getByRole("button", { name: /^업무/ });
+  await work.click();
+  await expect(page.locator(".work-card")).toHaveCount(3);
+  const top = await page.evaluate(() => scrollY);
+  await page.mouse.move(180, 320);
+  await page.mouse.wheel(0, 250);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(top + 100);
+  await page.mouse.wheel(0, -200);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(top + 100);
+  await expect(work).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: /^산학/ }).click();
+  await expect(page.locator(".work-card h3")).toHaveText("소비자 리뷰 분석");
 });

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ScrollReveal } from '@/components/scroll-reveal';
 import { Intro } from '@/components/intro';
 import { WorkExplorer } from '@/components/work-explorer';
 import { profile } from '@/content/profile';
@@ -8,21 +9,21 @@ import './home.css';
 const milestones = [
   [
     '2024.07 ~ 2026.01',
-    '학사·입학 시스템',
-    '전과 신청과 승인, 학적 조회, 입학 전형을 담당하는 화면을 개발하고 유지보수했습니다.',
-    'C# · ASP.NET · MSSQL',
+    '대학 학사·입학 시스템',
+    '전과 신청 상태에 따라 수정과 결과 입력을 구분하고, 최종 승인 때 학적 반영 서비스를 호출하도록 연결했습니다.',
+    'C# · ASP.NET WebForms · DevExpress · MSSQL',
   ],
   [
     '2025.08 ~ 2026.04',
-    '품질관리 시스템',
-    '검사 결과 입력과 승인 화면을 개발하고, 담당자 권한에 따라 처리할 수 있는 업무를 구분했습니다.',
-    'React · TypeScript · Next.js',
+    '품질관리 시스템 (QMS)',
+    '검사·승인 화면을 개발했습니다. 설비 점검계획에서는 값을 고쳤다가 원래대로 돌리면 저장 대상에서 제외하도록 바꿨습니다.',
+    'Next.js · React · TypeScript · DevExtreme · ExcelJS',
   ],
   [
     '2026.02 ~ 현재',
     '생산·품질 모니터링과 MES',
-    '태블릿에서 작업 지연과 불량 현황을 확인할 수 있게 하고, 검사표에 여러 장의 사진을 넣는 방식을 개선했습니다.',
-    'React · Chart.js · C# · WinForms',
+    '3월부터 AI와 개발 중인 웹의 현장 요구사항을 정리하고 조회값을 확인했습니다. WinForms MES에서는 검사 사진 수에 맞춰 Excel 셀 안의 공간을 나눴습니다.',
+    'Next.js · React · Chart.js · C# · WinForms',
   ],
 ];
 
@@ -36,7 +37,7 @@ export default function HomePage() {
         id="career"
         aria-labelledby="career-title"
       >
-        <div>
+        <ScrollReveal>
           <h2 className="home-heading" id="career-title">
             경력
           </h2>
@@ -45,15 +46,15 @@ export default function HomePage() {
           <Link href="/about" prefetch={false} className="text-link">
             경력과 기술 더 보기
           </Link>
-        </div>
+        </ScrollReveal>
         <ol className="timeline">
-          {milestones.map(([date, title, description, stack]) => (
-            <li key={title}>
+          {milestones.map(([date, title, description, stack], index) => (
+            <ScrollReveal as="li" key={title} delay={index * 90}>
               <p className="job-period">{date}</p>
               <h3>{title}</h3>
               <p className="text-[var(--secondary-ink)]">{description}</p>
               <p className="job-tools">{stack}</p>
-            </li>
+            </ScrollReveal>
           ))}
         </ol>
       </section>

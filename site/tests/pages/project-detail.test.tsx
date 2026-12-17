@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import ProjectPage, {
   generateMetadata,
@@ -241,12 +241,19 @@ describe("project detail routes", () => {
     });
   });
 
-  it("links to the next project and wraps after the last project", async () => {
+  it("links to adjacent projects and wraps in both directions", async () => {
     for (const [index, project] of projects.entries()) {
       const view = render(await ProjectPage({ params: Promise.resolve({ slug: project.slug }) }));
-      expect(screen.getByRole("link", { name: /다음 프로젝트/ })).toHaveAttribute(
-        "href", `/projects/${projects[(index + 1) % projects.length].slug}`,
-      );
+      const navigation = within(screen.getByRole("navigation", { name: "프로젝트 이동" }));
+      const previous = projects[index - 1] ?? projects[projects.length - 1];
+      const next = projects[index + 1] ?? projects[0];
+      const previousLink = navigation.getByRole("link", { name: /이전 프로젝트/ });
+      const nextLink = navigation.getByRole("link", { name: /다음 프로젝트/ });
+
+      expect(previousLink).toHaveAttribute("href", `/projects/${previous.slug}`);
+      expect(previousLink).toHaveTextContent(previous.title);
+      expect(nextLink).toHaveAttribute("href", `/projects/${next.slug}`);
+      expect(nextLink).toHaveTextContent(next.title);
       view.unmount();
     }
   });

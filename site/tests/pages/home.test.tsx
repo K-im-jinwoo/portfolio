@@ -22,54 +22,71 @@ describe("home page", () => {
     expect(screen.queryByTestId("studio-entry-card")).not.toBeInTheDocument();
     expect(screen.queryByTestId("studio-stage")).not.toBeInTheDocument();
     expect(screen.queryByRole("link",{name:/작업실/})).not.toBeInTheDocument();
-    const links=screen.getAllByRole("link",{name:/자세히 보기/});
-    const paths=links.map(link=>link.getAttribute("href"));
-    expect(paths).toHaveLength(8);
-    expect(paths).not.toContain("/projects/excel-data-converter");
-    expect(paths).not.toContain("/projects/excel-export-optimization");
+    expect(screen.getByRole("link", { name: "경력으로 스크롤" })).toHaveAttribute("href", "#career");
     const career = within(screen.getByRole("region", { name: "경력" }));
-    expect(career.getByText("2024.07 ~ 2026.01")).toBeInTheDocument();
-    expect(career.getByText("2026.02 ~ 현재")).toBeInTheDocument();
-    expect(paths.slice(0,3)).toEqual(["/projects/qms-approval-system","/projects/production-quality-dashboard","/projects/porta-mobile-remote"]);
-    expect([...paths].sort()).toEqual(projects.map(p=>"/projects/"+p.slug).sort());
-    for(const link of links){
-      expect(link).toHaveTextContent(/^자세히 보기$/);
-      expect(link.querySelector("img,p,h3")).toBeNull();
+    const timeline = career.getAllByRole("listitem");
+    expect(timeline.map(row => within(row).getByRole("heading").textContent)).toEqual([
+      "대학 학사·입학 시스템", "품질관리 시스템 (QMS)", "생산·품질 모니터링과 MES",
+    ]);
+    expect(timeline[0]).toHaveTextContent("2024.07 ~ 2026.01");
+    expect(timeline[2]).toHaveTextContent("2026.02 ~ 현재");
+    for (const row of timeline) expect(row).toHaveAttribute("data-visible", "true");
+
+    const links = within(screen.getByRole("region", { name: "프로젝트" })).getAllByRole("link");
+    const paths = links.map(link => link.getAttribute("href"));
+    expect(paths).toEqual([
+      "qms-approval-system", "production-quality-dashboard", "toki-status-tray",
+      "porta-mobile-remote", "wiki-knowledge-system", "academic-transfer-workflow",
+      "consumer-review-dashboard", "market-research-agent",
+    ].map(slug => "/projects/" + slug));
+    expect([...paths].sort()).toEqual(projects.map(p => "/projects/" + p.slug).sort());
+    for (const link of links) {
+      expect(link.querySelector("figure img")).toBeInTheDocument();
+      expect(link.querySelector("figcaption")).toBeInTheDocument();
+      expect(within(link).getByRole("heading", { level: 3 })).toBeVisible();
+      expect(link).toHaveTextContent("자세히 보기");
+      expect(link.querySelector("a, button")).toBeNull();
     }
   });
 
-  it("selects projects without following detail links and wraps at the ends",()=>{
+  it("filters all eight project links by category", () => {
     render(<HomePage />);
-    const thumbnails=within(screen.getByRole("navigation",{name:"프로젝트 선택"}));
-    const choices=thumbnails.getAllByRole("button");
-    expect(choices).toHaveLength(8);
-    expect(choices[0]).toHaveAttribute("aria-current","true");
-    fireEvent.click(screen.getByRole("button",{name:"이전 프로젝트"}));
-    expect(choices[choices.length - 1]).toHaveAttribute("aria-current","true");
-    fireEvent.click(screen.getByRole("button",{name:"다음 프로젝트"}));
-    expect(choices[0]).toHaveAttribute("aria-current","true");
-    fireEvent.click(thumbnails.getByRole("button",{name:"Porta"}));
-    expect(choices[2]).toHaveAttribute("aria-current","true");
-    expect(screen.getByText("Porta",{selector:"h3"}).closest("article")).toHaveTextContent("개인 프로젝트");
-    expect(screen.getByText("소비자 리뷰 분석").closest("article")).toHaveTextContent("산학 프로젝트");
+    const work = within(screen.getByRole("region", { name: "프로젝트" }));
+    const filters = within(work.getByRole("group", { name: "프로젝트 분류" }));
+    expect(filters.getByRole("button", { pressed: true })).toHaveTextContent("전체");
+    for (const [label, count, kind] of [
+      ["업무", 3, "업무 프로젝트"], ["AI·개인", 4, "개인 프로젝트"],
+      ["산학", 1, "산학 프로젝트"], ["전체", 8, ""],
+    ] as const) {
+      const button = filters.getByRole("button", { name: new RegExp("^" + label) });
+      expect(button.querySelector("sup")).toHaveTextContent("0" + count);
+      fireEvent.click(button);
+      expect(filters.getByRole("button", { pressed: true })).toBe(button);
+      const cards = work.getAllByRole("link");
+      expect(cards).toHaveLength(count);
+      for (const card of cards) {
+        if (kind) expect(card).toHaveTextContent(kind);
+        expect(card.parentElement).toHaveAttribute("data-visible", "true");
+      }
+    }
   });
 
   it("shows what changed in each of the eight project cards", () => {
     render(<HomePage />);
     const cards = [
-      ["품질 검사와 승인", "자신이 맡은 단계에서만 승인"],
-      ["생산·품질 대시보드", "작업 상태를 색으로 구분"],
-      ["학사·입학 업무 시스템", "20개 탭"],
-      ["Porta", "휴대폰으로 변경 내용을 읽고 승인"],
-      ["Toki · AI 도구 모니터", "도구별 남은 사용량"],
-      ["개인 WIKI", "답과 원문 위치"],
-      ["소비자 리뷰 분석", "긍정과 부정 의견"],
-      ["시장 리서치 에이전트", "조회 시각"],
+      ["품질 검사와 승인", "검사 단계와 권한에 따라 승인 버튼을 제어"],
+      ["생산·품질 대시보드", "조회값과 표시값을 대조"],
+      ["학사·입학 업무 시스템", "전형 화면 23곳"],
+      ["Porta", "모바일 절차를 정하고"],
+      ["Toki · AI 도구 모니터", "트레이 아이콘에 우선 표시"],
+      ["개인 WIKI", "근거 문서를 제시"],
+      ["소비자 리뷰 분석", "기존 SVG를 지우는 수정"],
+      ["시장 리서치 에이전트", "현재가와 조회 시각"],
     ];
     for (const [title, change] of cards) {
-      const card = screen.getByText(title, { selector: "h3" }).closest("article");
+      const card = screen.getByText(title, { selector: "h3" }).closest("a");
       expect(card).toHaveTextContent(change);
-      expect(card).not.toHaveTextContent(/AI 구현|AI 코딩 도구가|측정하지|3~4만/);
+      expect(card).not.toHaveTextContent(/AI 코딩 도구가|측정하지|3~4만/);
     }
   });
 
