@@ -22,9 +22,27 @@ export function WorkExplorer({ items }: { items: ShowcaseItem[] }) {
   useLayoutEffect(() => {
     const saved = history.state;
     const category = categories.find(({ kind }) => kind === saved?.portfolioFilter);
-    if (!category || !Number.isFinite(saved.portfolioY)) return;
-    restoreY.current = saved.portfolioY;
-    setFilter(category.kind);
+    if (category && Number.isFinite(saved.portfolioY)) {
+      restoreY.current = saved.portfolioY;
+      setFilter(category.kind);
+      return;
+    }
+    if (window.location.hash !== '#work' || !document.fonts?.ready) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    const cancel = () => controller.abort();
+    window.addEventListener('wheel', cancel, { signal, passive: true });
+    window.addEventListener('touchstart', cancel, { signal, passive: true });
+    window.addEventListener('keydown', cancel, { signal });
+    document.fonts.ready.then(() => {
+      if (signal.aborted) return;
+      cancel();
+      // Retarget the native fragment scroll after font reflow without interrupting it.
+      if (window.location.hash === '#work') {
+        document.getElementById('work')?.scrollIntoView();
+      }
+    });
+    return cancel;
   }, []);
 
   useLayoutEffect(() => {

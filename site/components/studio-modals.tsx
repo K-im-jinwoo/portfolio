@@ -342,10 +342,10 @@ export function StudioModal({ activeModal, onClose }: StudioModalProps) {
 
             <div className="flex items-center justify-between border-t border-[var(--line)] pt-4">
               <a
-                href="/about"
+                href="/#career"
                 className="text-sm font-semibold text-[var(--ink)] underline underline-offset-4"
               >
-                경력 및 기술 전체 보기
+                경력 및 기술 보기
               </a>
               <button
                 type="button"

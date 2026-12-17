@@ -7,7 +7,6 @@ import { assertLayout, ready, skipIntro } from "./helpers";
 const routes = [
   { path: "/", title: profile.headline, status: 200 },
   { path: "/studio", title: "진프로의 작업실", status: 200 },
-  { path: "/about", title: "경력과 기술", status: 200 },
   ...projects.map((project) => ({ path: `/projects/${project.slug}`, title: project.title, status: 200 })),
   // Run the same layout and accessibility checks through the old public link.
   { path: "/projects/lg-voc-dashboard", title: projects.find((project) => project.slug === "consumer-review-dashboard")!.title, status: 200 },
@@ -46,6 +45,8 @@ test("project links, cycle, evidence disclosure and keyboard navigation", async 
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "경력", exact: true })).toBeFocused();
   await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "기술 스택" })).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "프로젝트", exact: true })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/#work$/);
@@ -62,6 +63,18 @@ test("project links, cycle, evidence disclosure and keyboard navigation", async 
       await assertLayout(page);
     }
   }
+});
+
+test("opens the skills section from the main menu", async ({ page }) => {
+  await page.goto("/");
+  await ready(page);
+  await skipIntro(page);
+  await page.getByRole("link", { name: "기술 스택" }).click();
+  await expect(page).toHaveURL(/#skills$/);
+  const skills = page.getByRole("region", { name: "기술 스택" });
+  await expect(skills.getByRole("heading", { level: 2 })).toBeInViewport();
+  await expect(skills.getByRole("list")).toHaveCount(3);
+  await assertLayout(page);
 });
 
 test("filters the grid by keyboard and opens a project from its image", async ({ page }) => {

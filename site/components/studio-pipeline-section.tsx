@@ -120,7 +120,7 @@ export function StudioPipelineSection() {
 
       <div className="flex flex-wrap gap-2.5 border-t border-[var(--line)] pt-5">
         <a href="/#work" className="action-link action-primary">프로젝트 사례 보기 <ArrowUpRight size={16} aria-hidden="true" /></a>
-        <a href="/about" className="action-link">경력과 기술 보기</a>
+        <a href="/#career" className="action-link">경력과 기술 보기</a>
       </div>
     </section>
   );

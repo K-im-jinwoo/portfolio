@@ -18,12 +18,23 @@ describe("home page", () => {
     render(<HomePage />);
     expect(screen.getByRole("heading", {level:1, name:profile.headline})).toBeVisible();
     expect(screen.getByRole("link", {name:"프로젝트 보기"})).toHaveAttribute("href","#work");
-    expect(screen.getAllByRole("heading", {level:2}).map(el=>el.textContent)).toEqual(["경력","프로젝트"]);
+    expect(screen.getAllByRole("heading", {level:2}).map(el=>el.textContent)).toEqual(["경력","기술 스택","프로젝트"]);
     expect(screen.queryByTestId("studio-entry-card")).not.toBeInTheDocument();
     expect(screen.queryByTestId("studio-stage")).not.toBeInTheDocument();
     expect(screen.queryByRole("link",{name:/작업실/})).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "경력으로 스크롤" })).toHaveAttribute("href", "#career");
     const career = within(screen.getByRole("region", { name: "경력" }));
+    expect(career.getByText("동의대학교")).toBeVisible();
+    expect(career.queryByRole("link", { name: /경력과 기술/ })).not.toBeInTheDocument();
+    const skills = screen.getByRole("region", { name: "기술 스택" });
+    expect(skills).toHaveAttribute("id", "skills");
+    expect(career.queryByRole("region", { name: "기술 스택" })).not.toBeInTheDocument();
+    expect(within(skills).getAllByRole("heading", { level: 3 }).map(el => el.textContent))
+      .toEqual(["실무 사용", "활용 경험", "AI 협업"]);
+    for (const [title, tools] of Object.entries(profile.skills)) {
+      const list = within(skills).getByRole("list", { name: title + " 사용 기술" });
+      expect(within(list).getAllByRole("listitem").map(item => item.textContent)).toEqual(tools);
+    }
     const timeline = career.getAllByRole("listitem");
     expect(timeline.map(row => within(row).getByRole("heading").textContent)).toEqual([
       "대학 학사·입학 시스템", "품질관리 시스템 (QMS)", "생산·품질 모니터링과 MES",

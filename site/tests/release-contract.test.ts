@@ -43,7 +43,6 @@ describe("release privacy and responsive contract", () => {
     const css = readFileSync("app/globals.css", "utf8");
     const responsiveSources = [
       "app/page.tsx",
-      "app/about/page.tsx",
       "components/project-meta.tsx",
       "components/process-steps.tsx",
       "components/project-row.tsx",
@@ -60,6 +59,6 @@ describe("release privacy and responsive contract", () => {
     expect(css).not.toContain("overflow-wrap: anywhere");
     expect(css).toContain(":focus-visible");
     expect(css).toContain("prefers-reduced-motion: reduce");
-    expect(responsiveSources.match(/mobile-stack/g)).toHaveLength(5);
+    expect(responsiveSources.match(/mobile-stack/g)).toHaveLength(4);
   });
 });

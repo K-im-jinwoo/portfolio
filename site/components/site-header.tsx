@@ -35,6 +35,9 @@ export function SiteHeader() {
           <a className="nav-link" href={path === '/' ? '#career' : '/#career'}>
             경력
           </a>
+          <a className="nav-link" href={path === '/' ? '#skills' : '/#skills'}>
+            기술 스택
+          </a>
           <a className="nav-link" href={path === '/' ? '#work' : '/#work'}>
             프로젝트
           </a>

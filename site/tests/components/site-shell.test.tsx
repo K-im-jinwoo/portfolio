@@ -24,6 +24,7 @@ describe("site shell", () => {
       "href",
       "#career",
     );
+    expect(screen.getByRole("link", { name: "기술 스택" })).toHaveAttribute("href", "#skills");
     expect(screen.getByRole("link", { name: "연락처" })).toHaveAttribute(
       "href",
       "#contact",

@@ -205,7 +205,7 @@ for (const viewport of [{ width: 360, height: 800 }, { width: 390, height: 844 }
     await ready(page);
     await skipIntro(page);
     const nav = page.getByRole("navigation", { name: "주요 메뉴" });
-    const headerLinks = ["김진우", "경력", "프로젝트", "연락처"];
+    const headerLinks = ["김진우", "경력", "기술 스택", "프로젝트", "연락처"];
     await expect(nav.getByRole("link")).toHaveText(headerLinks);
     const positions = await Promise.all(headerLinks.map((name) => bounds(nav.getByRole("link", { name, exact: true }))));
     expect(new Set(positions.map(({ y }) => y)).size).toBe(1);

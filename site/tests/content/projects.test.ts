@@ -7,7 +7,7 @@ import {
   projects,
   roleTracks,
 } from "@/content/projects";
-import { capabilities, profile } from "@/content/profile";
+import { profile } from "@/content/profile";
 
 describe("portfolio content", () => {
   it("partitions unique project URLs into featured and supporting work", () => {
@@ -32,7 +32,7 @@ describe("portfolio content", () => {
     }
   });
 
-  it("features Porta and keeps every profile link on a published project", () => {
+  it("features Porta and keeps role tracks on published projects", () => {
     expect(featuredProjects.map(({ slug }) => slug)).toEqual([
       "academic-transfer-workflow",
       "qms-approval-system",
@@ -45,10 +45,7 @@ describe("portfolio content", () => {
       "toki-status-tray",
       "market-research-agent",
     ]);
-    const urls = projects.map(({ slug }) => `/projects/${slug}`);
-    for (const { href } of capabilities) expect(urls).toContain(href);
-    expect(capabilities.map(({ href }) => href)).toContain("/projects/porta-mobile-remote");
-    expect(profile.intro).toContain("모바일 원격 개발(Porta)");
+    expect(profile.intro).toContain("(주)하이텍정보시스템");
     expect(getProjectsForTrack("ax-automation").slice(0, 2).map(({ slug }) => slug))
       .toEqual(["wiki-knowledge-system", "porta-mobile-remote"]);
   });
@@ -168,7 +165,8 @@ describe("portfolio content", () => {
   });
 
   it("keeps implementation limits separate from the business case summaries", () => {
-    expect(Object.values(profile.skills).flat()).not.toContain("PM2");
+    const allSkills = Object.values(profile.skills).flat().join(" ");
+    expect(allSkills).not.toMatch(/PM2|PySide6|VBA|FastAPI|OpenAI|n8n|Docker/i);
     for (const project of projects.filter((p) => p.projectKind === "업무 프로젝트")) {
       const { limits, ...body } = project;
       expect(JSON.stringify(project)).not.toMatch(/PM2/i);

@@ -16,7 +16,7 @@ export function allowedWriterPath(file) {
 
 export function requiredBrowserCases() {
   const cases = [];
-  const paths = ["/", "/about", ...baselineSlugs.map((slug) => `/projects/${slug}`), "/projects/missing-project"];
+  const paths = ["/", ...baselineSlugs.map((slug) => `/projects/${slug}`), "/projects/missing-project"];
   for (const width of [360, 390, 768, 1440]) {
     for (const path of paths) cases.push({ project: `chromium-${width}`, title: `built page ${path}` });
     cases.push({ project: `chromium-${width}`, title: "project links, cycle, evidence disclosure and keyboard navigation" });

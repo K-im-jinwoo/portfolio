@@ -20,6 +20,15 @@ test("career and cards reveal once, scroll freely and rewind the intro at the to
     await expect(row).toHaveCSS("opacity", "1");
   }
   await page.mouse.wheel(0, 790);
+  const skills = page.getByRole("region", { name: "기술 스택" });
+  await expect(skills).toBeInViewport();
+  const groups = skills.getByRole("heading", { level: 3 });
+  await expect(groups).toHaveCount(3);
+  for (const group of await groups.all()) {
+    await expect(group).toBeInViewport();
+    await expect(group.locator("..")).toHaveCSS("opacity", "1");
+  }
+  await page.mouse.wheel(0, 768);
   await expect(firstCard).toBeInViewport();
   await expect(firstCard).toHaveAttribute("data-visible", "true");
   await expect(firstCard).toHaveCSS("opacity", "1");
@@ -102,7 +111,7 @@ test.describe("short touch viewport", () => {
 for (const width of [639, 640, 641, 767, 769, 1023, 1024, 1025]) {
   test(`breakpoint ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ["/", "/studio", "/about", "/projects/wiki-knowledge-system", "/projects/qms-approval-system"]) {
+    for (const path of ["/", "/studio", "/projects/wiki-knowledge-system", "/projects/qms-approval-system"]) {
       await page.goto(path);
       await ready(page);
       await assertLayout(page);
