@@ -4,15 +4,12 @@ import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { BeforeAfter } from '@/components/before-after';
 import { CaseStudySection } from '@/components/case-study-section';
-import { EvidenceCapture } from '@/components/evidence-capture';
 import { EvidenceList } from '@/components/evidence-list';
-import { ImpactMetrics } from '@/components/impact-metrics';
 import { ProcessSteps } from '@/components/process-steps';
 import { ProjectMeta } from '@/components/project-meta';
 import { ProjectStatus } from '@/components/project-status';
 import { ProjectSnapshotView } from '@/components/project-snapshot';
 import { ProjectVisualGallery } from '@/components/project-visuals';
-import { SampleExampleCard } from '@/components/sample-example-card';
 import { SystemArchitecture } from '@/components/system-architecture';
 import { getProjectBySlug, projects } from '@/content/projects';
 
@@ -53,31 +50,20 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
     title: string;
     content: ReactNode;
   }> = [
-    ...(project.comparison?.before.length && project.comparison.after.length
+    ...(project.discovery || project.decisions?.length
       ? [
           {
-            id: 'comparison',
-            title: '개선 전후',
-            content: <BeforeAfter comparison={project.comparison} />,
-          },
-        ]
-      : []),
-    ...(project.discovery
-      ? [
-          {
-            id: 'background',
-            title: '업무 배경',
-            content: <p>{project.discovery}</p>,
-          },
-        ]
-      : []),
-    ...(project.decisions?.length
-      ? [
-          {
-            id: 'implementation',
-            linkText: '구현',
-            title: '구현 내용과 선택 배경',
-            content: <EvidenceList items={project.decisions} />,
+            id: 'approach',
+            linkText: '원인과 판단',
+            title: project.projectKind === '개인 프로젝트'
+              ? '진행 기준과 판단'
+              : '문제 원인과 설계 판단',
+            content: (
+              <div className="space-y-6">
+                {project.discovery && <p>{project.discovery}</p>}
+                {!!project.decisions?.length && <EvidenceList items={project.decisions} />}
+              </div>
+            ),
           },
         ]
       : []),
@@ -85,8 +71,8 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
       ? [
           {
             id: 'system',
-            linkText: '시스템 구조',
-            title: project.architecture.title ?? '수집·정제·질의 구조',
+            linkText: '동작 구조',
+            title: project.architecture.title ?? '동작 구조',
             content: <SystemArchitecture architecture={project.architecture} />,
           },
         ]
@@ -94,26 +80,26 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
         ? [
             {
               id: 'system',
-              title: '실제 시스템',
+              title: '동작 구조',
               content: <ProcessSteps steps={project.system} />,
             },
           ]
         : []),
     {
       id: 'verification',
-      title: '확인 기록',
+      title: '확인 결과와 범위',
       content: (
-        <div className="grid gap-10">
-          <EvidenceList items={project.verification} />
-          {project.evidence && <EvidenceCapture evidence={project.evidence} />}
+        <div className="space-y-6">
+          <div>
+            <h3 className="mb-3 font-semibold text-[var(--ink)]">확인한 내용</h3>
+            <EvidenceList items={project.verification} />
+          </div>
+          <div>
+            <h3 className="mb-3 font-semibold text-[var(--ink)]">범위와 한계</h3>
+            <EvidenceList items={project.limits} />
+          </div>
         </div>
       ),
-    },
-    {
-      id: 'scope',
-      linkText: '적용 범위',
-      title: '적용 범위와 한계',
-      content: <EvidenceList items={project.limits} />,
     },
   ];
 
@@ -167,17 +153,12 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           className="mt-6 flex flex-wrap items-center gap-x-1 gap-y-0.5 border-t border-[var(--line)] pt-3"
         >
           <span className="mr-2 text-sm font-semibold">이 페이지</span>
-          <a className="nav-link" href="#snapshot-title">
-            요약
+          <a className="nav-link" href="#summary-title">
+            핵심 변화
           </a>
           {!!project.visuals?.length && (
             <a className="nav-link" href="#project-visuals-title">
-              샘플 화면
-            </a>
-          )}
-          {project.sampleExample && (
-            <a className="nav-link" href="#sample-example-title">
-              변환 예시
+              화면 자료
             </a>
           )}
           {sections.map(({ id, title, linkText }) => (
@@ -188,32 +169,25 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
         </nav>
 
         <section
-          aria-labelledby="snapshot-title"
+          aria-labelledby="summary-title"
           data-testid="project-first-screen-summary"
           className="panel mt-5 p-5 sm:p-7"
         >
           <h2
-            id="snapshot-title"
+            id="summary-title"
             tabIndex={-1}
             className="section-title mb-5 scroll-mt-6"
           >
-            한눈에 보는 결과
+            핵심 변화
           </h2>
           <ProjectSnapshotView snapshot={project.snapshot} />
+          {!!project.comparison?.before.length && project.comparison.after.length > 0 && (
+            <BeforeAfter comparison={project.comparison} />
+          )}
         </section>
 
         {project.visuals && project.visuals.length > 0 && (
           <ProjectVisualGallery visuals={project.visuals} />
-        )}
-
-        {project.sampleExample && (
-          <SampleExampleCard example={project.sampleExample} />
-        )}
-
-        {project.metrics.length > 0 && (
-          <div className="mt-14">
-            <ImpactMetrics metrics={project.metrics} />
-          </div>
         )}
 
         <div className="mt-9 sm:mt-12">

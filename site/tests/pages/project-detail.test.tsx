@@ -1,10 +1,23 @@
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import ProjectPage, {
   generateMetadata,
   generateStaticParams,
 } from "@/app/projects/[slug]/page";
-import { getProjectBySlug, projects } from "@/content/projects";
+import * as projectContent from "@/content/projects";
+
+const { getProjectBySlug, projects } = projectContent;
+
+function expectContents(expected: [string, string][]) {
+  const contents = screen.getByRole("navigation", { name: "프로젝트 목차" });
+  const links = within(contents).getAllByRole("link");
+  expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual(expected);
+  const headings = screen.getAllByRole("heading", { level: 2 });
+  expect(headings.map((heading) => `#${heading.id}`)).toEqual(expected.map(([, href]) => href));
+  for (const heading of headings) {
+    expect(heading).toHaveAttribute("tabindex", "-1");
+  }
+}
 
 describe("project detail routes", () => {
   it("generates one route for every project", () => {
@@ -25,47 +38,46 @@ describe("project detail routes", () => {
       }),
     );
 
-    expect(
-      screen.getByRole("heading", { name: "한눈에 보는 결과" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: "개선 전후" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: "업무 배경" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: "구현 내용과 선택 배경" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: getProjectBySlug("wiki-knowledge-system")!.architecture!.title }),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/Telegram·Slack에서/)).toBeInTheDocument();
-    expect(screen.getByText("Hermes 대표 에이전트")).toBeInTheDocument();
+    const project = getProjectBySlug("wiki-knowledge-system")!;
+    expectContents([
+      ["핵심 변화", "#summary-title"],
+      ["원인과 판단", "#approach"],
+      ["동작 구조", "#system"],
+      ["확인 결과와 범위", "#verification"],
+    ]);
+    const summary = screen.getByTestId("project-first-screen-summary");
+    expect(summary).toHaveAccessibleName("핵심 변화");
+    expect(within(summary).getAllByRole("term").map((term) => term.textContent)).toEqual([
+      "내 역할", "적용 범위",
+    ]);
+    expect(summary).toHaveTextContent(project.snapshot.role);
+    expect(summary).toHaveTextContent(project.snapshot.scope);
+    expect(within(summary).getByRole("heading", { level: 3, name: "기존 문제" })).toBeInTheDocument();
+    expect(within(summary).getByRole("heading", { level: 3, name: "변경 후" })).toBeInTheDocument();
+    const [before, after] = within(summary).getAllByRole("list");
+    expect(before).toHaveTextContent(project.comparison!.before[0]);
+    expect(after).toHaveTextContent(project.comparison!.after[0]);
+
+    const approach = screen.getByRole("region", { name: "진행 기준과 판단" });
+    expect(approach).toHaveTextContent(project.discovery!);
+    expect(within(approach).getAllByRole("listitem")).toHaveLength(project.decisions!.length);
+    expect(screen.getByRole("heading", { level: 2, name: project.architecture!.title })).toHaveAttribute("id", "system");
     const flow = screen.getByTestId("system-architecture");
-    expect(flow).toHaveTextContent("추가 승인 없이 Inbox에 1회 저장");
-    expect(flow).toHaveTextContent("apply_wiki_change");
-    expect(flow).toHaveTextContent("Git push 실패 시 변경 사항 롤백");
-    expect(screen.getByText("조회 역할")).toBeInTheDocument();
+    for (const symbol of ["Telegram", "Slack", "Hermes", "Inbox", "apply_wiki_change", "Git push"]) {
+      expect(flow).toHaveTextContent(symbol);
+    }
     expect(screen.queryByText("n8n 라우팅")).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "확인 기록" })).toBeInTheDocument();
-    expect(screen.getByText("개인 프로젝트", { exact: true })).toBeInTheDocument();
-    expect(screen.getByTestId("verification-scope-badge")).toHaveTextContent(
-      "개인 실사용",
-    );
-    expect(
-      screen.getByTestId("project-first-screen-summary"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("개인 프로젝트")).toBeInTheDocument();
+    expect(screen.getByTestId("verification-scope-badge")).toHaveTextContent("개인 실사용");
     expect(screen.queryByTestId("evidence-summary-card")).not.toBeInTheDocument();
-    expect(screen.queryByText("원본 Telegram 캡처 보기")).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: "적용 범위와 한계" }),
-    ).toBeInTheDocument();
-    expect(screen.queryByText("OVERVIEW")).not.toBeInTheDocument();
-    expect(screen.queryByText("초기 API 평균 응답")).not.toBeInTheDocument();
-    const contents = screen.getByRole("navigation", { name: "프로젝트 목차" });
-    expect(contents.querySelector('a[href="#verification"]')).toHaveTextContent("확인 기록");
-    expect(screen.getByRole("heading", { name: "확인 기록" }).id).toBe("verification");
+
+    const verification = within(screen.getByRole("region", { name: "확인 결과와 범위" }));
+    expect(verification.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual([
+      "확인한 내용", "범위와 한계",
+    ]);
+    const [results, limits] = verification.getAllByRole("list");
+    expect(results).toHaveTextContent(project.verification[0]);
+    expect(limits).toHaveTextContent(project.limits[0]);
   });
 
   it.each(["excel-data-converter", "excel-export-optimization"])(
@@ -77,19 +89,25 @@ describe("project detail routes", () => {
 
   it("keeps review participation estimates in the limits section", async () => {
     render(await ProjectPage({ params: Promise.resolve({ slug: "consumer-review-dashboard" }) }));
-    expect(screen.getByRole("heading", { name: "개선 전후" })).toBeInTheDocument();
-    expect(screen.getByText(/clearWordCloud/)).toHaveTextContent("svg.remove()");
+    expect(screen.getByRole("heading", { level: 2, name: "문제 원인과 설계 판단" })).toHaveAttribute("id", "approach");
+    expect(screen.getByRole("region", { name: "동작 구조" })).toHaveTextContent(/clearWordCloud.*svg\.remove\(\)/);
     expect(screen.getByText(/106개/)).toHaveTextContent("커밋");
-    expect(screen.getByText(/3~4만/)).toHaveTextContent("저장소 밖");
+    const verification = screen.getByRole("region", { name: "확인 결과와 범위" });
+    const [, limits] = within(verification).getAllByRole("list");
+    expect(limits).toHaveTextContent("3~4만");
     expect(screen.getByTestId("project-first-screen-summary")).not.toHaveTextContent("3~4만");
   });
 
   it("renders the read-only market flow and distinguishes initial and current channels", async () => {
     render(await ProjectPage({ params: Promise.resolve({ slug: "market-research-agent" }) }));
-    expect(screen.getByTestId("verification-scope-badge")).toHaveTextContent("조회 전용");
-    expect(screen.getByText(/65초/)).toHaveTextContent("최대 6턴");
-    expect(screen.getByText(/Slack 전환/)).toHaveTextContent("초기 Telegram 연동");
-    expect(screen.getByText(/총 24개/)).toHaveTextContent("Toss");
+    expect(screen.getByTestId("verification-scope-badge")).toHaveTextContent("초기 Telegram 수신 확인");
+    expect(screen.getByRole("region", { name: "진행 기준과 판단" })).toHaveTextContent("stock-live-market");
+    const system = screen.getByRole("region", { name: "동작 구조" });
+    expect(system).toHaveTextContent(/65초.*6턴/);
+    const verification = screen.getByRole("region", { name: "확인 결과와 범위" });
+    expect(verification).toHaveTextContent(/Telegram.*Slack/);
+    expect(verification).toHaveTextContent("24개");
+    expect(verification).toHaveTextContent("Toss");
   });
 
   it("renders public links, architecture flow, and visual gallery for Toki and Porta", async () => {
@@ -101,8 +119,14 @@ describe("project detail routes", () => {
 
     expect(screen.getByTestId("project-visual-gallery")).toBeInTheDocument();
     expect(screen.getByTestId("system-architecture")).toBeInTheDocument();
-    expect(screen.getByText("사용 한도 그룹별 판정")).toBeInTheDocument();
-    expect(screen.getByText(/Rust 테스트 34개/)).toBeInTheDocument();
+    expectContents([
+      ["핵심 변화", "#summary-title"],
+      ["화면 자료", "#project-visuals-title"],
+      ["원인과 판단", "#approach"],
+      ["동작 구조", "#system"],
+      ["확인 결과와 범위", "#verification"],
+    ]);
+    expect(screen.getByRole("region", { name: "확인 결과와 범위" })).toHaveTextContent(/Rust.*34개/);
     expect(
       screen.getByRole("link", { name: /GitHub 저장소/ }),
     ).toHaveAttribute("href", "https://github.com/K-im-jinwoo/toki");
@@ -122,9 +146,10 @@ describe("project detail routes", () => {
 
     expect(screen.getByTestId("project-visual-gallery")).toBeInTheDocument();
     expect(screen.getByTestId("system-architecture")).toBeInTheDocument();
-    expect(screen.getByText("대화와 출력 조회")).toBeInTheDocument();
-    expect(screen.getByText(/pane_not_idle/)).toHaveTextContent("visible");
-    expect(screen.getByText(/Python 테스트 90개/)).toHaveTextContent("JavaScript 테스트 10개");
+    expect(screen.getByTestId("system-architecture")).toHaveTextContent(/pane_not_idle.*visible/);
+    const verification = screen.getByRole("region", { name: "확인 결과와 범위" });
+    expect(verification).toHaveTextContent(/Python.*90개/);
+    expect(verification).toHaveTextContent(/JavaScript.*10개/);
     expect(screen.getAllByRole("img")).toHaveLength(4);
     expect(screen.getByRole("link", { name: /에이전트.*원본 이미지/ })).toHaveAttribute(
       "href", "/evidence/porta-agents.png",
@@ -142,16 +167,21 @@ describe("project detail routes", () => {
     );
 
     expect(
-      screen.getByRole("heading", { name: "한눈에 보는 결과" }),
+      screen.getByRole("heading", { level: 2, name: "핵심 변화" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "개선 전후" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "문제 원인과 설계 판단" })).toHaveAttribute("id", "approach");
     expect(screen.getByText("2024.07 — 2026.01")).toBeInTheDocument();
-    expect(screen.getByText(/20개 탭에서/)).toHaveTextContent("통합학적조회");
-    expect(screen.getByText(/7개 탭에서/)).toHaveTextContent("승인 처리");
-    expect(screen.getByText(/23개 전형 화면/)).toHaveTextContent("편입학 7개");
+    expect(screen.getByTestId("project-first-screen-summary")).not.toHaveTextContent(/20개 탭|7개 탭/);
+    const system = screen.getByRole("region", { name: "동작 구조" });
+    expect(system).toHaveTextContent("20개");
+    expect(within(system).getByRole("list")).toHaveTextContent("전과");
+    expect(system).toHaveTextContent("7개");
+    const verification = screen.getByRole("region", { name: "확인 결과와 범위" });
+    expect(verification).toHaveTextContent("23개");
+    expect(verification).toHaveTextContent(/편입학.*7개/);
     expect(screen.queryByTestId("project-visual-gallery")).not.toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "적용 범위와 한계" }),
+      screen.getByRole("heading", { level: 3, name: "범위와 한계" }),
     ).toBeInTheDocument();
   });
 
@@ -166,8 +196,8 @@ describe("project detail routes", () => {
       screen.getByRole("heading", { name: getProjectBySlug("qms-approval-system")!.architecture!.title }),
     ).toBeInTheDocument();
     expect(screen.getByTestId("system-architecture")).toBeInTheDocument();
-    expect(screen.getByText("QC 별도 승인 경로")).toBeInTheDocument();
-    expect(screen.getByText("사용자 권한 확인")).toBeInTheDocument();
+    expect(screen.getByTestId("system-architecture")).toHaveTextContent("QC");
+    expect(screen.getByTestId("system-architecture")).toHaveTextContent("권한");
     expect(screen.getByText(/exportDataGrid/)).toHaveTextContent("ExcelJS");
     expect(screen.getByText(/300px/)).toHaveTextContent("JPEG");
     expect(screen.queryByText(/PM2/)).not.toBeInTheDocument();
@@ -175,53 +205,59 @@ describe("project detail routes", () => {
 
   it("shows the web charts and WinForms export together on the production page", async () => {
     render(await ProjectPage({ params: Promise.resolve({ slug: "production-quality-dashboard" }) }));
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("생산·품질 대시보드 및 MES 업무 개선");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("MES");
     const flow = screen.getByTestId("system-architecture");
-    expect(flow).toHaveTextContent("업체별 × 불량유형");
+    expect(flow).toHaveTextContent("불량유형");
     expect(flow).toHaveTextContent("Matrix HeatMap");
-    expect(flow).toHaveTextContent("FtpWebResponse의 Stream");
+    expect(flow).toHaveTextContent("FtpWebResponse");
     expect(screen.getByText(/400px/)).toHaveTextContent("150px");
-    expect(screen.getByText(/10초마다/)).toHaveTextContent("5초마다");
+    expect(screen.getByText(/10초/)).toHaveTextContent("5초");
     expect(screen.queryByText(/DevExtreme/)).not.toBeInTheDocument();
   });
 
-  it("omits optional evidence sections backed only by empty arrays", async () => {
-    const project = getProjectBySlug("academic-transfer-workflow");
-    if (!project) throw new Error("Expected academic transfer project");
-
-    const original = {
-      comparison: project.comparison,
-      decisions: project.decisions,
-      system: project.system,
-    };
-
-    project.comparison = { before: [], after: [] };
-    project.decisions = [];
-    project.system = [];
-
+  it("shows the implementation mode between period and role when supplied", async () => {
+    const project = getProjectBySlug("academic-transfer-workflow")!;
+    const lookup = vi.spyOn(projectContent, "getProjectBySlug").mockReturnValueOnce({
+      ...project,
+      implementationMode: "직접 구현",
+    });
     try {
-      render(
-        await ProjectPage({
-          params: Promise.resolve({ slug: "academic-transfer-workflow" }),
-        }),
-      );
-
-      expect(
-        screen.queryByRole("heading", { name: "개선 전후" }),
-      ).not.toBeInTheDocument();
-      expect(
-        screen.queryByRole("heading", { name: "구현 내용과 선택 배경" }),
-      ).not.toBeInTheDocument();
-      expect(
-        screen.queryByRole("heading", { name: "수집·정제·질의 구조" }),
-      ).not.toBeInTheDocument();
-      const contents = screen.getByRole("navigation", { name: "프로젝트 목차" });
-      expect(contents.querySelector('a[href="#comparison"]')).toBeNull();
-      expect(contents.querySelector('a[href="#implementation"]')).toBeNull();
+      render(await ProjectPage({ params: Promise.resolve({ slug: project.slug }) }));
+      const meta = screen.getByText("기간").closest("dl")!;
+      expect(within(meta).getAllByRole("term").map((term) => term.textContent)).toEqual([
+        "기간", "구현", "역할", "환경", "기술",
+      ]);
+      expect(within(meta).getAllByRole("definition")[1]).toHaveTextContent("직접 구현");
     } finally {
-      project.comparison = original.comparison;
-      project.decisions = original.decisions;
-      project.system = original.system;
+      lookup.mockRestore();
+    }
+  });
+
+  it("omits empty optional sections and their links", async () => {
+    const project = getProjectBySlug("academic-transfer-workflow")!;
+    const lookup = vi.spyOn(projectContent, "getProjectBySlug").mockReturnValueOnce({
+      ...project,
+      implementationMode: undefined,
+      visuals: [],
+      comparison: { before: [], after: [] },
+      discovery: undefined,
+      decisions: [],
+      architecture: undefined,
+      system: [],
+    });
+    try {
+      render(await ProjectPage({ params: Promise.resolve({ slug: project.slug }) }));
+      expectContents([
+        ["핵심 변화", "#summary-title"],
+        ["확인 결과와 범위", "#verification"],
+      ]);
+      expect(screen.queryByText("구현")).not.toBeInTheDocument();
+      expect(screen.queryByTestId("project-visual-gallery")).not.toBeInTheDocument();
+      const summary = screen.getByTestId("project-first-screen-summary");
+      expect(within(summary).queryByRole("list")).not.toBeInTheDocument();
+      expect(summary).toHaveTextContent(project.snapshot.role);
+    } finally {
+      lookup.mockRestore();
     }
   });
 

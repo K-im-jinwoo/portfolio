@@ -6,16 +6,16 @@ export function BeforeAfter({
   comparison: ProjectComparison;
 }) {
   const columns = [
-    { label: "기존 흐름", items: comparison.before },
+    { label: "기존 문제", items: comparison.before },
     { label: "변경 후", items: comparison.after },
   ];
 
   return (
-    <div className="grid border-y border-[var(--line)] md:grid-cols-2">
+    <div className="mt-5 grid border-t border-[var(--line)] md:grid-cols-2">
       {columns.map((column) => (
         <div
           key={column.label}
-          className="border-b border-[var(--line)] py-6 md:border-b-0 md:px-7 md:first:border-r md:first:pl-0"
+          className="min-w-0 border-[var(--line)] pt-5 first:border-b first:pb-5 md:first:border-r md:first:border-b-0 md:first:pr-7 md:first:pb-0 md:last:pl-7"
         >
           <h3 className="text-sm font-semibold text-[var(--ink)]">
             {column.label}
@@ -26,7 +26,7 @@ export function BeforeAfter({
                 <span aria-hidden="true" className="text-[var(--secondary-ink)]">
                   —
                 </span>
-                <span>{item}</span>
+                <span className="min-w-0">{item}</span>
               </li>
             ))}
           </ul>

@@ -6,10 +6,8 @@ export function ProjectSnapshotView({
   snapshot: ProjectSnapshot;
 }) {
   const items = [
-    ['문제', snapshot.problem],
     ['내 역할', snapshot.role],
-    ['핵심 변화', snapshot.change],
-    ['확인된 범위', snapshot.scope],
+    ['적용 범위', snapshot.scope],
   ] as const;
 
   return (

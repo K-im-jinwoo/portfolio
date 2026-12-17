@@ -3,6 +3,7 @@ import type { Project } from '@/content/projects';
 export function ProjectMeta({ project }: { project: Project }) {
   const items = [
     ['기간', project.period],
+    ...(project.implementationMode ? [['구현', project.implementationMode]] : []),
     ['역할', project.role],
     ['환경', project.context],
     ['기술', project.stack.join(' · ')],

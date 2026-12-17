@@ -78,9 +78,9 @@ test("filters the grid by keyboard and opens a project from its image", async ({
   await page.locator('a.work-card[href="/projects/porta-mobile-remote"] figure').click();
   await expect(page).toHaveURL(/projects\/porta-mobile-remote$/);
   const contents = page.getByRole("navigation", { name: "프로젝트 목차" });
-  await contents.getByRole("link", { name: "확인 기록" }).click();
+  await contents.getByRole("link", { name: "확인 결과와 범위" }).click();
   await expect(page).toHaveURL(/#verification$/);
-  await expect(page.getByRole("heading", { name: "확인 기록" })).toBeInViewport();
+  await expect(page.getByRole("heading", { name: "확인 결과와 범위" })).toBeInViewport();
 });
 
 test("back restores the selected project and its scroll position", async ({ page }) => {
